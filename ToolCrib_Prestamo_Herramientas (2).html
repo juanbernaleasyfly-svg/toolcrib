@@ -1,0 +1,1551 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Tool Crib · Préstamo de Herramientas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
+<style>
+:root{
+  --bg:#161D27;
+  --panel:#1F2733;
+  --panel2:#26303E;
+  --hairline:#36404E;
+  --amber:#F2A93B;
+  --amber-dim:#7A5A22;
+  --green:#4CAF7D;
+  --green-dim:#234433;
+  --red:#E2574C;
+  --red-dim:#4A2826;
+  --text:#EDEFF2;
+  --muted:#8FA0B3;
+  --muted2:#5D6B7A;
+  --radius:10px;
+  font-family:"IBM Plex Sans",system-ui,sans-serif;
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--text);}
+body{
+  min-height:100vh;
+  padding-bottom:78px;
+  font-size:15px;
+  line-height:1.45;
+}
+.condensed{font-family:"IBM Plex Sans Condensed",sans-serif; letter-spacing:.02em;}
+.mono{font-family:"IBM Plex Mono",monospace;}
+
+/* ---- Header ---- */
+header.app{
+  position:sticky; top:0; z-index:20;
+  background:linear-gradient(180deg,#1A222D 0%, #161D27 100%);
+  border-bottom:1px solid var(--hairline);
+  padding:14px 16px 12px;
+}
+.brandrow{display:flex; align-items:center; gap:10px;}
+.brand-mark{
+  width:38px;height:38px;border-radius:8px;
+  background:var(--panel2); border:1px solid var(--hairline);
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+}
+.brand-mark svg{width:22px;height:22px;}
+.brand-text h1{
+  font-family:"IBM Plex Sans Condensed",sans-serif;
+  font-weight:700; font-size:18px; letter-spacing:.03em; margin:0; color:var(--text);
+  text-transform:uppercase;
+}
+.brand-text p{margin:1px 0 0; font-size:11.5px; color:var(--muted); letter-spacing:.02em;}
+.brand-text p .mono{color:var(--amber);}
+.help-toggle{
+  margin-left:auto; width:32px;height:32px;border-radius:50%;
+  border:1px solid var(--hairline); background:var(--panel2); color:var(--muted);
+  display:flex;align-items:center;justify-content:center; font-size:14px; cursor:pointer;
+  flex-shrink:0;
+}
+#installHelp{
+  display:none; margin-top:12px; padding:11px 12px; background:var(--panel2);
+  border:1px dashed var(--hairline); border-radius:var(--radius); font-size:12.5px; color:var(--muted);
+}
+#installHelp b{color:var(--text);}
+#installHelp.show{display:block;}
+
+/* ---- Tabs / Bottom nav ---- */
+nav.tabs{
+  position:fixed; bottom:0; left:0; right:0; z-index:30;
+  display:flex; background:#12161E; border-top:1px solid var(--hairline);
+  padding:6px 4px calc(6px + env(safe-area-inset-bottom));
+}
+nav.tabs button{
+  flex:1; background:none; border:none; color:var(--muted2);
+  display:flex; flex-direction:column; align-items:center; gap:3px;
+  padding:6px 2px; font-size:10.5px; font-family:"IBM Plex Sans Condensed",sans-serif;
+  letter-spacing:.03em; text-transform:uppercase; cursor:pointer;
+}
+nav.tabs button svg{width:20px;height:20px;}
+nav.tabs button.active{color:var(--amber);}
+nav.tabs button .badge{
+  position:absolute; transform:translate(10px,-8px);
+  background:var(--red); color:#fff; font-size:9px; font-weight:700;
+  border-radius:8px; min-width:15px; height:15px; display:flex; align-items:center; justify-content:center;
+  padding:0 3px; font-family:"IBM Plex Mono",monospace;
+}
+
+main{max-width:560px; margin:0 auto; padding:16px;}
+.view{display:none;}
+.view.active{display:block; animation:fadein .18s ease;}
+@keyframes fadein{from{opacity:0; transform:translateY(4px);} to{opacity:1; transform:translateY(0);}}
+
+.section-title{
+  font-family:"IBM Plex Sans Condensed",sans-serif; text-transform:uppercase;
+  font-size:12.5px; letter-spacing:.08em; color:var(--muted); margin:0 0 10px; font-weight:600;
+}
+.section-title .count{color:var(--amber); margin-left:4px;}
+
+/* ---- Form ---- */
+.card{
+  background:var(--panel); border:1px solid var(--hairline); border-radius:var(--radius);
+  padding:16px; margin-bottom:14px;
+}
+.field{margin-bottom:13px;}
+.field label{
+  display:block; font-size:11.5px; color:var(--muted); margin-bottom:5px;
+  text-transform:uppercase; letter-spacing:.04em; font-family:"IBM Plex Sans Condensed",sans-serif; font-weight:600;
+}
+.field label .opt{color:var(--muted2); text-transform:none; letter-spacing:0; font-weight:400;}
+.field input, .field select, .field textarea{
+  width:100%; background:var(--panel2); border:1px solid var(--hairline); color:var(--text);
+  border-radius:8px; padding:11px 12px; font-size:15px; font-family:inherit;
+}
+.field input[type="date"]{ color-scheme:dark; }
+.field input[type="date"]::-webkit-calendar-picker-indicator{ filter:invert(0.8); cursor:pointer; }
+.field input:focus, .field select:focus, .field textarea:focus{
+  outline:none; border-color:var(--amber);
+}
+.field input[readonly]{color:var(--muted); background:#1B232E;}
+.field textarea{resize:vertical; min-height:56px;}
+.row2{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+.row3{display:grid; grid-template-columns:1.4fr 1fr; gap:10px;}
+
+.btn{
+  display:inline-flex; align-items:center; justify-content:center; gap:6px;
+  border:none; border-radius:8px; padding:12px 16px; font-size:14px; font-weight:600;
+  font-family:"IBM Plex Sans Condensed",sans-serif; letter-spacing:.03em; text-transform:uppercase;
+  cursor:pointer; width:100%;
+}
+.btn-primary{background:var(--amber); color:#211505;}
+.btn-primary:active{background:#d99423;}
+.btn-ghost{background:var(--panel2); color:var(--text); border:1px solid var(--hairline);}
+.btn-danger{background:var(--red-dim); color:#FFB4AE; border:1px solid #6B3530;}
+.btn-green{background:var(--green-dim); color:#AEEFC9; border:1px solid #2F6B4C;}
+.btn-sm{padding:8px 12px; font-size:12px; width:auto;}
+.btn-row{display:flex; gap:8px; margin-top:4px;}
+.btn-row .btn{flex:1;}
+
+/* ---- datalist combo ---- */
+.combo{position:relative;}
+.combo .clear-tag{
+  position:absolute; right:8px; top:8px; font-size:11px; color:var(--muted2);
+  background:var(--panel); border:1px solid var(--hairline); border-radius:6px; padding:3px 7px; cursor:pointer;
+}
+
+/* ---- Tag-style record card (claim tag look) ---- */
+.tag{
+  position:relative;
+  background:var(--panel); border:1px solid var(--hairline); border-radius:12px;
+  margin-bottom:12px; overflow:hidden;
+  border-left:4px solid var(--amber);
+}
+.tag.returned{border-left-color:var(--green);}
+.tag.bad{border-left-color:var(--red);}
+.tag.due-soon{border-left-color:var(--amber); box-shadow:inset 0 0 0 1px rgba(242,169,59,.18);}
+.tag.due-alert{border-left-color:var(--red); box-shadow:inset 0 0 0 1px rgba(226,87,76,.22);}
+.tag::before{
+  content:""; position:absolute; left:-7px; top:50%; transform:translateY(-50%);
+  width:14px; height:14px; border-radius:50%; background:var(--bg); border:1px solid var(--hairline);
+}
+.tag-head{
+  display:flex; align-items:center; justify-content:space-between; gap:8px;
+  padding:12px 14px 0;
+}
+.tag-id{font-family:"IBM Plex Mono",monospace; color:var(--muted); font-size:12px;}
+.tag-id b{color:var(--amber); font-size:13px;}
+.status-pill{
+  font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.04em;
+  padding:3px 8px; border-radius:20px; font-family:"IBM Plex Sans Condensed",sans-serif;
+}
+.status-pill.out{background:var(--amber-dim); color:var(--amber);}
+.status-pill.in{background:var(--green-dim); color:var(--green);}
+.tag-body{padding:8px 14px 12px;}
+.tag-tool{font-size:15.5px; font-weight:600; margin:2px 0 6px;}
+.tag-meta{display:grid; grid-template-columns:1fr 1fr; gap:6px 14px; font-size:12.5px; color:var(--muted); margin-bottom:8px;}
+.tag-meta div b{color:var(--text); font-weight:500; display:block; font-size:13px;}
+.tag-meta .mono{color:var(--text);}
+.tag-remarks{font-size:12.5px; color:var(--muted); font-style:italic; margin-bottom:8px;}
+.tag-actions{display:flex; gap:8px;}
+
+.empty{
+  text-align:center; padding:40px 20px; color:var(--muted2);
+}
+.empty svg{width:42px;height:42px; opacity:.5; margin-bottom:10px;}
+.empty p{margin:0; font-size:13.5px;}
+
+/* ---- search bar ---- */
+.searchbar{
+  display:flex; align-items:center; gap:8px; background:var(--panel2);
+  border:1px solid var(--hairline); border-radius:8px; padding:9px 12px; margin-bottom:14px;
+}
+.searchbar svg{width:16px;height:16px; color:var(--muted2); flex-shrink:0;}
+.searchbar input{flex:1; background:none; border:none; color:var(--text); font-size:14px; outline:none;}
+
+/* ---- inventory list ---- */
+.inv-item{
+  display:flex; justify-content:space-between; align-items:center; gap:10px;
+  padding:10px 0; border-bottom:1px solid var(--hairline);
+}
+.inv-item:last-child{border-bottom:none;}
+.inv-name{font-size:13.5px; font-weight:500;}
+.inv-codes{font-size:11px; color:var(--muted); margin-top:2px;}
+.inv-codes .mono{color:var(--muted);}
+.use-btn{
+  flex-shrink:0; background:var(--panel2); border:1px solid var(--hairline); color:var(--amber);
+  border-radius:7px; padding:7px 10px; font-size:11px; font-weight:700; cursor:pointer;
+  font-family:"IBM Plex Sans Condensed",sans-serif; text-transform:uppercase;
+}
+
+/* ---- history table rows ---- */
+.hrow{
+  background:var(--panel); border:1px solid var(--hairline); border-radius:10px;
+  padding:11px 13px; margin-bottom:9px; font-size:13px;
+}
+.hrow-top{display:flex; justify-content:space-between; gap:8px; margin-bottom:5px;}
+.hrow-top .mono{color:var(--amber); font-size:12px;}
+.hrow-sub{color:var(--muted); font-size:12px; margin-bottom:6px;}
+.hrow-actions{display:flex; gap:6px;}
+.icon-btn{
+  background:var(--panel2); border:1px solid var(--hairline); color:var(--muted);
+  border-radius:6px; padding:6px 9px; font-size:11px; cursor:pointer;
+}
+
+/* ---- dashboard ---- */
+.stat-grid{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:14px;}
+.stat-box{
+  background:var(--panel); border:1px solid var(--hairline); border-radius:10px; padding:14px;
+}
+.stat-box .num{font-family:"IBM Plex Mono",monospace; font-size:26px; font-weight:700; color:var(--amber);}
+.stat-box .lbl{font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.03em; margin-top:2px;}
+.top-list{list-style:none; margin:0; padding:0;}
+.top-list li{
+  display:flex; align-items:center; gap:10px; padding:8px 0; border-bottom:1px solid var(--hairline);
+  font-size:13px;
+}
+.top-list li:last-child{border-bottom:none;}
+.top-rank{
+  width:22px;height:22px; border-radius:5px; background:var(--panel2); color:var(--muted);
+  display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:700; flex-shrink:0;
+  font-family:"IBM Plex Mono",monospace;
+}
+.top-list li b{display:block;}
+.top-list li span.sub{color:var(--muted); font-size:11.5px;}
+.top-count{margin-left:auto; font-family:"IBM Plex Mono",monospace; color:var(--amber); font-weight:600;}
+
+/* ---- modal ---- */
+.modal-bg{
+  display:none; position:fixed; inset:0; background:rgba(10,13,18,.7); z-index:50;
+  align-items:flex-end; justify-content:center;
+}
+.modal-bg.show{display:flex;}
+.modal{
+  background:var(--panel); border-radius:16px 16px 0 0; width:100%; max-width:560px;
+  max-height:88vh; overflow-y:auto; padding:18px 16px calc(20px + env(safe-area-inset-bottom));
+  border-top:1px solid var(--hairline);
+}
+.modal h3{margin:0 0 14px; font-family:"IBM Plex Sans Condensed",sans-serif; text-transform:uppercase; letter-spacing:.03em; font-size:15px;}
+
+.toast{
+  position:fixed; bottom:88px; left:50%; transform:translateX(-50%) translateY(10px);
+  background:var(--green-dim); color:#AEEFC9; border:1px solid #2F6B4C;
+  padding:10px 18px; border-radius:30px; font-size:13px; z-index:60; opacity:0;
+  transition:all .25s ease; pointer-events:none; white-space:nowrap;
+}
+.toast.show{opacity:1; transform:translateX(-50%) translateY(0);}
+
+.export-row{display:flex; gap:8px; margin-top:14px;}
+.export-row .btn{flex:1;}
+input[type="file"]{display:none;}
+
+/* ---- scan button ---- */
+.combo .field-input-wrap{position:relative;}
+.combo .field-input-wrap input{padding-right:44px;}
+.scan-btn{
+  position:absolute; right:6px; top:50%; transform:translateY(-50%);
+  width:32px; height:32px; border-radius:7px;
+  background:var(--panel); border:1px solid var(--hairline); color:var(--amber);
+  display:flex; align-items:center; justify-content:center; cursor:pointer; padding:0;
+}
+.scan-btn svg{width:17px;height:17px;}
+.searchbar .scan-icon-btn{
+  background:none; border:none; color:var(--muted2); cursor:pointer;
+  display:flex; align-items:center; justify-content:center; flex-shrink:0; padding:0;
+}
+.searchbar .scan-icon-btn svg{width:18px;height:18px;}
+
+/* ---- scanner modal ---- */
+#scannerModalBg .modal{padding-top:16px;}
+#qr-reader{
+  width:100%; border-radius:10px; overflow:hidden; background:#000;
+  border:1px solid var(--hairline);
+}
+#qr-reader video{width:100% !important; border-radius:10px;}
+#scanHint{text-align:center; color:var(--muted); font-size:12.5px; margin:10px 0 4px;}
+
+/* ---- Datos (gestión) ---- */
+.subtabs{display:flex; gap:6px; margin-bottom:14px; overflow-x:auto; -webkit-overflow-scrolling:touch;}
+.subtabs button{
+  flex:0 0 auto; background:var(--panel2); border:1px solid var(--hairline); color:var(--muted);
+  border-radius:20px; padding:8px 14px; font-size:12px; font-weight:600; cursor:pointer;
+  font-family:"IBM Plex Sans Condensed",sans-serif; letter-spacing:.02em; text-transform:uppercase;
+  white-space:nowrap;
+}
+.subtabs button.active{background:var(--amber-dim); color:var(--amber); border-color:var(--amber-dim);}
+.datos-panel{display:none;}
+.datos-panel.active{display:block;}
+.admin-row{
+  background:var(--panel); border:1px solid var(--hairline); border-radius:10px;
+  padding:11px 13px; margin-bottom:9px; font-size:13px;
+  display:flex; justify-content:space-between; align-items:center; gap:10px;
+}
+.admin-row .info{min-width:0;}
+.admin-row .info b{display:block; font-size:13.5px; font-weight:600;}
+.admin-row .info span{color:var(--muted); font-size:11.5px;}
+.admin-row .admin-actions{display:flex; gap:6px; flex-shrink:0;}
+.status-pill.alert{background:var(--red-dim); color:#FFB4AE;}
+.status-pill.soon{background:var(--amber-dim); color:var(--amber);}
+.addfab{
+  display:flex; align-items:center; justify-content:center; gap:6px;
+  background:var(--amber); color:#211505; border:none; border-radius:8px;
+  padding:11px 14px; font-size:13px; font-weight:700; cursor:pointer; width:100%; margin-bottom:14px;
+  font-family:"IBM Plex Sans Condensed",sans-serif; letter-spacing:.03em; text-transform:uppercase;
+}
+.field small.hint{display:block; color:var(--muted2); font-size:11px; margin-top:4px;}
+</style>
+</head>
+<body>
+
+<header class="app">
+  <div class="brandrow">
+    <div class="brand-mark">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#F2A93B" stroke-width="1.6"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V18l-2.5 1.8V21l3.5-1 3.5 1v-1.2L13 18v-4.5l8 2.5z"/></svg>
+    </div>
+    <div class="brand-text">
+      <h1>Tool Crib</h1>
+      <p>Préstamo de herramientas · <span class="mono">FO-MAT-003</span></p>
+    </div>
+    <div class="help-toggle" onclick="document.getElementById('installHelp').classList.toggle('show')">?</div>
+  </div>
+  <div id="installHelp">
+    📱 <b>Para usarla como app:</b> abre este archivo con Chrome en tu celular, toca el menú ⋮ y elige <b>"Agregar a pantalla de inicio"</b>. Los registros se guardan en este celular automáticamente. Usa <b>Historial → Exportar</b> para respaldar o pasar los datos a otro equipo.
+    <br><br>📷 <b>Escáner de códigos:</b> toca el ícono de escaneo junto a los buscadores para leer códigos de barras o QR con la cámara. La primera vez el navegador pedirá permiso de cámara — acepta para poder usarlo. Requiere conexión a internet (para cargar la librería de escaneo) la primera vez que se abre.
+  </div>
+</header>
+
+<main>
+
+  <!-- ===================== NUEVO ===================== -->
+  <section class="view active" id="view-nuevo">
+    <p class="section-title">Registrar préstamo</p>
+    <div class="card">
+      <form id="loanForm">
+        <div class="field">
+          <label>Work Ref <span class="opt">(opcional)</span></label>
+          <input type="text" id="f_workref" placeholder="N/A">
+        </div>
+
+        <div class="row2">
+          <div class="field">
+            <label>A/C o Componente</label>
+            <input list="acsList" id="f_ac" placeholder="HK 5321" autocomplete="off">
+            <datalist id="acsList"></datalist>
+          </div>
+          <div class="field">
+            <label>Cantidad</label>
+            <input type="number" id="f_qty" value="1" min="1" inputmode="numeric">
+          </div>
+        </div>
+
+        <div class="field combo">
+          <label>Buscar herramienta (S/N o nombre)</label>
+          <div class="field-input-wrap">
+            <input list="invList" id="f_search" placeholder="Escribe, o escanea código…" autocomplete="off">
+            <datalist id="invList"></datalist>
+            <button type="button" class="scan-btn" onclick="openScanner('f_search')" aria-label="Escanear código">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="row2">
+          <div class="field">
+            <label>P/N</label>
+            <input type="text" id="f_pn" placeholder="—">
+          </div>
+          <div class="field">
+            <label>S/N</label>
+            <input type="text" id="f_sn" placeholder="—">
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Descripción</label>
+          <input type="text" id="f_desc" placeholder="Se autocompleta o escribe manual (herramientas estándar)">
+        </div>
+
+        <div class="row2">
+          <div class="field">
+            <label>Entregado por</label>
+            <select id="f_delivered"></select>
+          </div>
+          <div class="field">
+            <label>Condición de entrega</label>
+            <select id="f_condition"><option value="Good">Good</option><option value="Bad">Bad</option></select>
+          </div>
+        </div>
+
+        <div class="field combo">
+          <label>Técnico autorizado (código)</label>
+          <input list="techList" id="f_tech" placeholder="Escribe código o nombre…" autocomplete="off">
+          <datalist id="techList"></datalist>
+        </div>
+
+        <div class="field">
+          <label>Solicitado por <span class="opt">(opcional)</span></label>
+          <input type="text" id="f_requested" placeholder="Nombre de quien solicita">
+        </div>
+
+        <div class="field">
+          <label>Fecha <span class="opt">(automático)</span></label>
+          <input type="text" id="f_date" readonly>
+        </div>
+
+        <div class="field">
+          <label>Fecha de vencimiento <span class="opt">(opcional)</span></label>
+          <input type="date" id="f_duedate">
+        </div>
+
+        <div class="field">
+          <label>Remarks <span class="opt">(opcional)</span></label>
+          <textarea id="f_remarks" placeholder="Observaciones…"></textarea>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Registrar préstamo</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ===================== ACTIVOS ===================== -->
+  <section class="view" id="view-activos">
+    <p class="section-title">Préstamos activos <span class="count" id="activosCount"></span></p>
+    <div id="activosList"></div>
+  </section>
+
+  <!-- ===================== HISTORIAL ===================== -->
+  <section class="view" id="view-historial">
+    <p class="section-title">Historial completo <span class="count" id="historialCount"></span></p>
+    <div class="searchbar">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+      <input type="text" id="histSearch" placeholder="Buscar por herramienta, técnico, A/C…">
+      <button type="button" class="scan-icon-btn" onclick="openScanner('histSearch')" aria-label="Escanear código">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/></svg>
+      </button>
+    </div>
+    <div id="historialList"></div>
+    <div class="export-row">
+      <button class="btn btn-ghost btn-sm" onclick="exportCSV()">⬇ Exportar CSV</button>
+      <button class="btn btn-ghost btn-sm" onclick="exportJSON()">⬇ Respaldo JSON</button>
+      <label class="btn btn-ghost btn-sm" for="importFile" style="margin:0;">⬆ Importar</label>
+      <input type="file" id="importFile" accept=".json">
+    </div>
+    <div class="export-row">
+      <button class="btn btn-ghost btn-sm" onclick="restoreBackup()">↺ Restaurar último respaldo</button>
+    </div>
+  </section>
+
+  <!-- ===================== INVENTARIO ===================== -->
+  <section class="view" id="view-inventario">
+    <p class="section-title">Inventario de herramientas <span class="count" id="invCount"></span></p>
+    <div class="searchbar">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+      <input type="text" id="invSearch" placeholder="Buscar por P/N, S/N o nombre…">
+      <button type="button" class="scan-icon-btn" onclick="openScanner('invSearch')" aria-label="Escanear código">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/></svg>
+      </button>
+    </div>
+    <div class="card" style="padding:0 16px;">
+      <div id="invListView"></div>
+    </div>
+  </section>
+
+  <!-- ===================== DASHBOARD ===================== -->
+  <section class="view" id="view-dashboard">
+    <p class="section-title">Panel general</p>
+    <div class="stat-grid">
+      <div class="stat-box"><div class="num" id="st_total">0</div><div class="lbl">Préstamos registrados</div></div>
+      <div class="stat-box"><div class="num" id="st_activos">0</div><div class="lbl">Activos ahora</div></div>
+      <div class="stat-box"><div class="num" id="st_good">0</div><div class="lbl">Buena condición</div></div>
+      <div class="stat-box"><div class="num" id="st_bad">0</div><div class="lbl">Mala condición</div></div>
+      <div class="stat-box"><div class="num" id="st_today">0</div><div class="lbl">Préstamos hoy</div></div>
+      <div class="stat-box"><div class="num" id="st_month">0</div><div class="lbl">Este mes</div></div>
+      <div class="stat-box"><div class="num" id="st_calib">0</div><div class="lbl">Alertas de calibración</div></div>
+    </div>
+
+    <div class="card">
+      <p class="section-title">Top 5 herramientas más prestadas</p>
+      <ul class="top-list" id="topTools"></ul>
+    </div>
+    <div class="card">
+      <p class="section-title">Top 5 técnicos con más préstamos</p>
+      <ul class="top-list" id="topTechs"></ul>
+    </div>
+  </section>
+
+  <!-- ===================== DATOS (gestión) ===================== -->
+  <section class="view" id="view-datos">
+    <p class="section-title">Gestión de datos maestros</p>
+    <div class="subtabs">
+      <button class="subtab-btn active" data-sub="tecnicos">Técnicos</button>
+      <button class="subtab-btn" data-sub="herramientas">Herramientas</button>
+      <button class="subtab-btn" data-sub="hk">HK / A-C</button>
+      <button class="subtab-btn" data-sub="entregado">Entregado por</button>
+    </div>
+
+    <!-- Técnicos -->
+    <div class="datos-panel active" id="panel-tecnicos">
+      <button class="addfab" onclick="openTechModal()">+ Nuevo técnico</button>
+      <div class="searchbar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+        <input type="text" id="techSearch" placeholder="Buscar por código o nombre…">
+      </div>
+      <p class="section-title">Técnicos registrados <span class="count" id="techAdminCount"></span></p>
+      <div id="techAdminList"></div>
+    </div>
+
+    <!-- Herramientas -->
+    <div class="datos-panel" id="panel-herramientas">
+      <button class="addfab" onclick="openToolModal()">+ Nueva herramienta</button>
+      <div class="searchbar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+        <input type="text" id="toolSearch" placeholder="Buscar por P/N, S/N o nombre…">
+        <button type="button" class="scan-icon-btn" onclick="openScanner('toolSearch')" aria-label="Escanear código">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/></svg>
+        </button>
+      </div>
+      <p class="section-title">Herramientas registradas <span class="count" id="toolAdminCount"></span></p>
+      <div id="toolAdminList"></div>
+    </div>
+
+    <!-- HK / A-C -->
+    <div class="datos-panel" id="panel-hk">
+      <button class="addfab" onclick="openAcModal()">+ Nuevo HK / A-C</button>
+      <div class="searchbar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+        <input type="text" id="acSearch" placeholder="Buscar HK o componente…">
+      </div>
+      <p class="section-title">HK / componentes registrados <span class="count" id="acAdminCount"></span></p>
+      <div id="acAdminList"></div>
+    </div>
+
+    <!-- Entregado por (almacenistas) -->
+    <div class="datos-panel" id="panel-entregado">
+      <button class="addfab" onclick="openWhModal()">+ Nuevo</button>
+      <div class="searchbar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+        <input type="text" id="whSearch" placeholder="Buscar por nombre…">
+      </div>
+      <p class="section-title">Personas registradas <span class="count" id="whAdminCount"></span></p>
+      <div id="whAdminList"></div>
+    </div>
+  </section>
+
+</main>
+
+<nav class="tabs">
+  <button class="tab-btn active" data-view="nuevo">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+    Nuevo
+  </button>
+  <button class="tab-btn" data-view="activos" style="position:relative;">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+    Activos
+    <span class="badge" id="navBadge" style="display:none;"></span>
+  </button>
+  <button class="tab-btn" data-view="historial">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 3-6.7M3 3v6h6"/><path d="M12 7v5l3 3"/></svg>
+    Historial
+  </button>
+  <button class="tab-btn" data-view="inventario">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 7L12 3 3 7l9 4 9-4z"/><path d="M3 7v10l9 4 9-4V7"/><path d="M12 11v10"/></svg>
+    Inventario
+  </button>
+  <button class="tab-btn" data-view="dashboard">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 14l3-4 3 2 4-6"/></svg>
+    Panel
+  </button>
+  <button class="tab-btn" data-view="datos" style="position:relative;">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>
+    Datos
+    <span class="badge" id="datosBadge" style="display:none;"></span>
+  </button>
+</nav>
+
+<div class="toast" id="toast"></div>
+
+<!-- Scanner modal -->
+<div class="modal-bg" id="scannerModalBg">
+  <div class="modal">
+    <h3>Escanear código de barras / QR</h3>
+    <div id="qr-reader"></div>
+    <p id="scanHint">Apunta la cámara al código de barras o QR de la herramienta</p>
+    <button class="btn btn-ghost" style="margin-top:10px;" onclick="closeScanner()">Cancelar</button>
+  </div>
+</div>
+
+<!-- Técnico modal -->
+<div class="modal-bg" id="techModalBg">
+  <div class="modal">
+    <h3 id="techModalTitle">Nuevo técnico</h3>
+    <input type="hidden" id="t_originalCode">
+    <div class="field"><label>Código</label><input type="text" id="t_code" placeholder="T200" autocomplete="off"></div>
+    <div class="field"><label>Nombre completo</label><input type="text" id="t_name" placeholder="Nombre y apellidos" autocomplete="off"></div>
+    <div class="btn-row">
+      <button class="btn btn-danger" id="t_deleteBtn" onclick="deleteTech()">Eliminar</button>
+      <button class="btn btn-primary" onclick="saveTech()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Herramienta modal -->
+<div class="modal-bg" id="toolModalBg">
+  <div class="modal">
+    <h3 id="toolModalTitle">Nueva herramienta</h3>
+    <input type="hidden" id="o_originalSn">
+    <div class="row2">
+      <div class="field"><label>P/N</label><input type="text" id="o_pn" placeholder="—" autocomplete="off"></div>
+      <div class="field">
+        <label>S/N</label>
+        <div class="field-input-wrap">
+          <input type="text" id="o_sn" placeholder="—" autocomplete="off">
+          <button type="button" class="scan-btn" onclick="openScanner('o_sn')" aria-label="Escanear código">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+    <div class="field"><label>Descripción</label><input type="text" id="o_name" placeholder="Nombre de la herramienta" autocomplete="off"></div>
+    <div class="field">
+      <label>Vencimiento de calibración <span class="opt">(opcional)</span></label>
+      <input type="date" id="o_calib">
+      <small class="hint">Si aplica calibración periódica, indica la fecha de vencimiento para recibir alertas.</small>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-danger" id="o_deleteBtn" onclick="deleteTool()">Eliminar</button>
+      <button class="btn btn-primary" onclick="saveTool()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- HK / A-C modal -->
+<div class="modal-bg" id="acModalBg">
+  <div class="modal">
+    <h3 id="acModalTitle">Nuevo HK / A-C</h3>
+    <input type="hidden" id="a_originalValue">
+    <div class="field"><label>HK / A-C / Componente</label><input type="text" id="a_value" placeholder="HK 5321" autocomplete="off"></div>
+    <div class="btn-row">
+      <button class="btn btn-danger" id="a_deleteBtn" onclick="deleteAc()">Eliminar</button>
+      <button class="btn btn-primary" onclick="saveAc()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Edit modal -->
+<div class="modal-bg" id="editModalBg">
+  <div class="modal">
+    <h3>Editar registro</h3>
+    <div class="field"><label>Estado</label>
+      <select id="m_status"><option value="Prestado">Prestado</option><option value="Devuelto">Devuelto</option></select>
+    </div>
+    <div class="field"><label>Condición</label>
+      <select id="m_condition"><option value="Good">Good</option><option value="Bad">Bad</option></select>
+    </div>
+    <div class="field"><label>Fecha de vencimiento</label><input type="date" id="m_duedate"></div>
+    <div class="field"><label>Remarks</label><textarea id="m_remarks"></textarea></div>
+    <div class="btn-row">
+      <button class="btn btn-danger" onclick="deleteRecord()">Eliminar</button>
+      <button class="btn btn-primary" onclick="saveModal()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Entregado por modal -->
+<div class="modal-bg" id="whModalBg">
+  <div class="modal">
+    <h3 id="whModalTitle">Nueva persona</h3>
+    <input type="hidden" id="w_originalValue">
+    <div class="field"><label>Nombre</label><input type="text" id="w_value" placeholder="Nombre completo" autocomplete="off"></div>
+    <div class="btn-row">
+      <button class="btn btn-danger" id="w_deleteBtn" onclick="deleteWh()">Eliminar</button>
+      <button class="btn btn-primary" onclick="saveWh()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ======================= DATA (Inventario / Técnicos / Almacenistas / A-C) ======================= */
+const DEFAULT_SEED = {"conditions": ["Good", "Bad"], "warehousemen": ["PABLO MORALES", "Richard Gomez", "Frankin Guzmán", "ASTRID RENGIFO", "FERNANDO RIVEROS", "Pedro Soto", "Juan Carlos Bernal "], "techs": [{"code": "T002", "name": "ALEJANDRO LUIS  ALEMÁN OSORIO"}, {"code": "T003", "name": "CAMILO ANDRÉS  GUTIÉRREZ GORDILLO"}, {"code": "T004", "name": "GONZALO  ALFONSO PINO  TAPIAS"}, {"code": "T005", "name": "ANDRÉS  DAVID SANJUÁN PEÑARANDA"}, {"code": "T006", "name": "ALEXANDER  GAVIRIA"}, {"code": "T007", "name": "JUAN PABLO  QUINTERO"}, {"code": "T008", "name": "LUIS ROMERO"}, {"code": "T009", "name": "DANIEL PEÑA  LOPEZ"}, {"code": "T010", "name": "JAIME VEGA  MOGOLLON"}, {"code": "T011", "name": "ROBERTO POLO"}, {"code": "T012", "name": "JORGE  HERNANDO LOPEZ"}, {"code": "T013", "name": "ALFREDO DE  JESUS PAREJA"}, {"code": "T015", "name": "JULIAN ARDILA"}, {"code": "T016", "name": "VICTOR DAVID  ESCALANTE"}, {"code": "T018", "name": "MATEO OROZCO  POSADA"}, {"code": "T019", "name": "JUAN DE LA  CERDA"}, {"code": "T021", "name": "ANDRES GUZMAN"}, {"code": "T022", "name": "ANDRES FELIPE  LLANO RIOS"}, {"code": "T023", "name": "JESUS  CASTRILLON"}, {"code": "T024", "name": "SIMON RAMIREZ"}, {"code": "T025", "name": "SERGIO GOMEZ"}, {"code": "T027", "name": "CESAR  MARROQUIN"}, {"code": "T028", "name": "JUAN JOSE  GOMEZ"}, {"code": "T029", "name": "MICHAEL VELEZ"}, {"code": "T030", "name": "JOHN FREDDY  ARIAS"}, {"code": "T032", "name": "MARLON DAVID  RUIZ MENDOZA"}, {"code": "T034", "name": "JOSÉ ORLANDO  ACEVEDO  TORRES"}, {"code": "T035", "name": "CARLOS  SAAVEDRA"}, {"code": "T036", "name": "DANIEL  RODRIGUEZ"}, {"code": "T037", "name": "DANIELA  JARAMILLO"}, {"code": "T039", "name": "ELISEO LARA"}, {"code": "T040", "name": "ALEXANDRA  RAMIREZ"}, {"code": "T041", "name": "JORGE CASTILLO"}, {"code": "T042", "name": "JHON GUZMAN  RAVE"}, {"code": "T044", "name": "FELIPE VARGAS"}, {"code": "T045", "name": "JHON GALEANO"}, {"code": "T046", "name": "LUCAS RAMIREZ"}, {"code": "T047", "name": "NICOLAS  CASTAÑO"}, {"code": "T049", "name": "SEBASTIAN  ESCOBAR"}, {"code": "T050", "name": "ANDRES USMA"}, {"code": "T051", "name": "CAMILO LOPEZ"}, {"code": "T052", "name": "RAUL PEÑA"}, {"code": "T053", "name": "JOSE MIGUEL  GARCIA"}, {"code": "T055", "name": "MIGUEL BOJACA"}, {"code": "T056", "name": "GIOVANA TORRES"}, {"code": "T057", "name": "FABIAN CASTRO"}, {"code": "T058", "name": "WILFRAN  CANTILLO"}, {"code": "T059", "name": "FABIAN RUIZ"}, {"code": "T060", "name": "LUIS AYALA"}, {"code": "T061", "name": "SHARON SURMAY"}, {"code": "T062", "name": "ABEL PINZON"}, {"code": "T063", "name": "JAIME RIAÑO"}, {"code": "T064", "name": "FABIO FONTECHA"}, {"code": "T066", "name": "DIEGO TOQUICA"}, {"code": "T069", "name": "ROZO SEBASTIAN"}, {"code": "T070", "name": "JULIAN MUÑOS"}, {"code": "T072", "name": "CARDENAS  MONTAÑO JENNY  CAROLINA"}, {"code": "T073", "name": "MANUEL LEAL"}, {"code": "T074", "name": "ABAUNZA YUSTI  KENLLY MICHEL"}, {"code": "T075", "name": "ANDRES IGLESIAS"}, {"code": "T076", "name": "BATISTA OLIVERA  ROBINSON DEL  CARMEN"}, {"code": "T077", "name": "BEJARANO  BARRETO FREDDY  ENRIQUE"}, {"code": "T078", "name": "BOLAÑOS  CUASQUER ANGIE  XIOMARA"}, {"code": "T079", "name": "CORREDOR  GRAJALES  ROMULO WILSON"}, {"code": "T080", "name": "CORSO ROA  CINDY JOHANA"}, {"code": "T081", "name": "CUTA CADENA  RICARDO  ANTONIO"}, {"code": "T082", "name": "DAVID GARCES  TOBON"}, {"code": "T001_x000D_", "name": "DIEGO CAMILO  ROJAS DIAZ"}, {"code": "T084", "name": "OSCAR RENDON"}, {"code": "T085_x000D_", "name": "FERNANDO  RICARDO  NAVARRO"}, {"code": "T088", "name": "JIMENEZ  RODRIGUEZ  SANDRA MILENA"}, {"code": "T089", "name": "LARA WITTINGHAN  ERICK"}, {"code": "T090", "name": "MORALES  CORTES  GUILLERMO"}, {"code": "T091", "name": "MORENO  GUERRERO  MIGUEL GERARDO"}, {"code": "T092", "name": "NIETO SANTIAGO  CRISTIAN JOSE"}, {"code": "T093", "name": "PEREZ  GUTIERREZ  ORBEY ANYELO"}, {"code": "T094", "name": "RAMIRO  HUMBERTO  RIVERA"}, {"code": "T095", "name": "REYES BELTRAN  DIEGO  ALEXANDER"}, {"code": "T096", "name": "ROA KURMEN  GILBERTO  ANTONIO"}, {"code": "T097", "name": "VELASQUEZ  CONTRERAS  CAMILO ANDRES"}, {"code": "T098", "name": "VENEGAS  CHRISTIAM  CAMILO"}, {"code": "T099", "name": "SIERRA PEÑA  KATHERIN"}, {"code": "T100", "name": "CARLOS CAICEDO"}, {"code": "T101", "name": "EDUARDO  GONZALES"}, {"code": "T102", "name": "BELLA  MARROQUIN"}, {"code": "T103", "name": "DAVID AGUDELO"}, {"code": "T104", "name": "DANIEL MONTAÑO"}, {"code": "T105", "name": "ESTEBAN  VELASQUEZ"}, {"code": "T106", "name": "ANDRES  MONTOYA"}, {"code": "T107", "name": "YEISON JIMENEZ"}, {"code": "T109", "name": "MAURO  RODRIGUEZ"}, {"code": "T111", "name": "ORLANDO GIL"}, {"code": "T112", "name": "JORGE  VILLALOBOS"}, {"code": "T113", "name": "ESTEFAN ESPITIA"}, {"code": "T114", "name": "ERNESTO PEREZ"}, {"code": "T116", "name": "ANDERSON  SIERRA"}, {"code": "T118", "name": "DIEGO GARCIA"}, {"code": "T119", "name": "GUSTAVO  MARRUGO"}, {"code": "T123", "name": "JHON MONSALVE"}, {"code": "T124", "name": "DAVID LOPEZ"}, {"code": "T125", "name": "ALEXANDER  TORRES"}, {"code": "T126", "name": "ARTURO MUÑOZ"}, {"code": "T128", "name": "JUAN CAMILO  VALENCIA"}, {"code": "T129", "name": "ROBERT ANGULO"}, {"code": "T130", "name": "OSCAR VILORIA"}, {"code": "T132", "name": "DANIEL ARANGO"}, {"code": "T133", "name": "OSCAR ARLEY  LOPEZ"}, {"code": "T134", "name": "CARLOS RAMOS"}, {"code": "T135", "name": "OSSMAN  HERRERA"}, {"code": "T136", "name": "NICOLAS MILLAN"}, {"code": "T137", "name": "ELKIN REYES"}, {"code": "T138", "name": "JUAN SARAZA"}, {"code": "T139", "name": "EDISON FANDIÑO"}, {"code": "T140", "name": "ANGELO DURAN"}, {"code": "T141", "name": "ALVARO ROMERO"}, {"code": "T142", "name": "JAVIER MARTINEZ  JAIMES"}, {"code": "T143", "name": "JEFFERSON MEJIA"}, {"code": "T144", "name": "FABIAN BENITEZ"}, {"code": "T145", "name": "ANDERSON  ROBLES"}, {"code": "T147", "name": "EVER FONTALVO"}, {"code": "T148", "name": "YESID RAMIREZ"}, {"code": "T149", "name": "FABIAN  CASTAÑEDA"}, {"code": "T150", "name": "OSCAR RIAÑO"}, {"code": "T151", "name": "JAIME CASTRO"}, {"code": "T152", "name": "ANDRES BULTAIF"}, {"code": "T153", "name": "JUAN GUZMAN"}, {"code": "T154", "name": "JUAN CESAR  CASTRO"}, {"code": "T155", "name": "CAMILA GAMBOA"}, {"code": "T156", "name": "KEVIN SALAZAR"}, {"code": "T157", "name": "EDWIN AGUDELO"}, {"code": "T158", "name": "MIGUEL  RODRIGUEZ"}, {"code": "T159", "name": "ROBIN ESTRADA"}, {"code": "T160", "name": "MAURICIO GOMEZ"}, {"code": "T161", "name": "ALEJANDRO CRUZ"}, {"code": "T162", "name": "DEIGO UREÑA"}, {"code": "T163", "name": "JOHNATHAN  GARCIA"}, {"code": "T164", "name": "LUIS ESCORCIA"}, {"code": "T165", "name": "ESTEBAN  MONTOYA"}, {"code": "T166_x000D_", "name": "CARLOS GARCIA"}, {"code": "T167", "name": "SANTIAGO TAPIAS"}, {"code": "T168", "name": "OSCAR GOMEZ"}, {"code": "T169", "name": "CRISTIAN  MIRAMAG"}, {"code": "T170", "name": "JOHAN OBANDO"}, {"code": "T171", "name": "JULIAN CARDONA"}, {"code": "T172", "name": "JUAN PABLO  CARRILLO"}, {"code": "T173", "name": "JUAN GABRIEL  HURTADO"}, {"code": "T174", "name": "FLEYDER TORRES"}, {"code": "T175", "name": "JHON MORA"}, {"code": "T176", "name": "JUAN LEON"}, {"code": "T177", "name": "WILSON PADILLA"}, {"code": "T178", "name": "ESTEBAN LOPEZ"}, {"code": "T179", "name": "SERGIO  ECHEVERRY"}, {"code": "T180", "name": "JHONATAN  BONELL"}, {"code": "T181", "name": "ANDRES DIAGO"}, {"code": "T182", "name": "JHON MORAN"}, {"code": "T183", "name": "LIBARDO ROA"}, {"code": "T184", "name": "AUGUSTO TREJOS"}, {"code": "T185", "name": "YERSON  CORDOBA"}, {"code": "T186", "name": "EDEIMER JIMENEZ"}, {"code": "T187", "name": "JOSE ARIAS  BLANDON"}, {"code": "T188", "name": "JUAN ARIAS  RODRIGUEZ"}, {"code": "T189", "name": "SANTIAGO  AGUDELO"}, {"code": "T190", "name": "JAMES  HERNANDEZ"}], "acs": ["HK 5310", "HK 5474", "HK 5351", "HK 5293", "HK 5294", "HK 5292", "HK 5313", "HK 5315", "HK 5321", "HK 5322", "HK 5314", "HK 5331", "HK 5282", "HK 5341", "HK 5347", "HK 5349", "HK 5391", "HK 5354", "HK 5404", "AVIONICS", "BOTTLE", "AIRFRAME"], "inventory": [{"pn": "98S57605001000", "sn": "103175-01", "name": "LH AILERON CHECKING JIG"}, {"pn": "Estándar", "sn": "Estándar", "name": ""}, {"pn": "0-1", "sn": "1011IA", "name": "MICROMETER"}, {"pn": "0-100", "sn": "EF0491", "name": "PRESSURE GAUGE 0 - 100 PSI"}, {"pn": "0-100", "sn": "F33", "name": "PRESSURE GAUGE 0 - 100 PSI"}, {"pn": "0-100", "sn": "Z3127", "name": "PRESSURE GAUGE 0 - 100 PSI"}, {"pn": "0-1000", "sn": "EF0568", "name": "GAUGE PRESS"}, {"pn": "0-1500", "sn": "21623", "name": "INDICATOR"}, {"pn": "0-1500", "sn": "EF0038", "name": "INDICATOR"}, {"pn": "0-160", "sn": "EF0542", "name": "PRESSURE GAUGE 0 - 160 PSI"}, {"pn": "0-160", "sn": "EF102", "name": "PRESSURE GAUGE 0 - 160 PSI"}, {"pn": "0-160", "sn": "EF1401", "name": "PRESSURE GAUGE 0 - 160 PSI"}, {"pn": "0-160", "sn": "EF1402", "name": "PRESSURE GAUGE 0 - 160 PSI"}, {"pn": "0-160", "sn": "T45227", "name": "PRESSURE GAUGE 0 - 160 PSI"}, {"pn": "0-160", "sn": "T76961", "name": "PRESSURE GAUGE 0 - 160 PSI"}, {"pn": "0-160", "sn": "T76965", "name": "PRESSURE GAUGE 0 - 160 PSI"}, {"pn": "0-180", "sn": "6", "name": "PREEURE GAUGE 0 - 180 PSI"}, {"pn": "0-200", "sn": "EF0494", "name": "PRESSURE GAUGE 0 - 200 PSI"}, {"pn": "0-200", "sn": "EF0495", "name": "PRESSURE GAUGE 0 - 200 PSI"}, {"pn": "0-200", "sn": "EF0496", "name": "PRESSURE GAUGE 0 - 200 PSI"}, {"pn": "0-200", "sn": "EF0498", "name": "PRESSURE GAUGE 0 - 200 PSI"}, {"pn": "0-200D", "sn": "EF0489", "name": "DIGITAL TIRE PRESSURE GAUGE"}, {"pn": "0-200D", "sn": "EF0513", "name": "DIGITAL TIRE PRESSURE GAUGE"}, {"pn": "0-200D", "sn": "EF0514", "name": "DIGITAL TIRE PRESSURE GAUGE"}, {"pn": "0-200D", "sn": "EF0518", "name": "DIGITAL TIRE PRESSURE GAUGE"}, {"pn": "0-200D", "sn": "EF0520", "name": "DIGITAL TIRE PRESSURE GAUGE"}, {"pn": "0-200D", "sn": "EF0524", "name": "DIGITAL TIRE PRESSURE GAUGE"}, {"pn": "0-200D", "sn": "EF0525", "name": "DIGITAL TIRE PRESSURE GAUGE"}, {"pn": "0-200D", "sn": "EF0526", "name": "DIGITAL TIRE PRESSURE GAUGE"}, {"pn": "0-200D", "sn": "EF0528", "name": "DIGITAL TIRE PRESSURE GAUGE"}, {"pn": "0-200D", "sn": "EF0529", "name": "DIGITAL TIRE PRESSURE GAUGE"}, {"pn": "0-200D", "sn": "EF0530", "name": "DIGITAL TIRE PRESSURE GAUGE"}, {"pn": "0-200D", "sn": "EF0531", "name": "DIGITAL TIRE PRESSURE GAUGE"}, {"pn": "0-200D", "sn": "EF0532", "name": "DIGITAL TIRE PRESSURE GAUGE"}, {"pn": "0-200D", "sn": "EF0534", "name": "DIGITAL TIRE PRESSURE GAUGE"}, {"pn": "0-200D", "sn": "EF0535", "name": "DIGITAL TIRE PRESSURE GAUGE"}, {"pn": "0-200D", "sn": "EF0536", "name": "DIGITAL TIRE PRESSURE GAUGE"}, {"pn": "0-200D", "sn": "EF0537", "name": "DIGITAL TIRE PRESSURE GAUGE"}, {"pn": "0-200D", "sn": "EF0540", "name": "DIGITAL TIRE PRESSURE GAUGE"}, {"pn": "0-200D", "sn": "EF0543", "name": "DIGITAL TIRE PRESSURE GAUGE"}, {"pn": "0-200D", "sn": "EF0546", "name": "DIGITAL TIRE PRESSURE GAUGE"}, {"pn": "0-200D", "sn": "EF0547", "name": "DIGITAL TIRE PRESSURE GAUGE"}, {"pn": "0-200D", "sn": "EF0548", "name": "DIGITAL TIRE PRESSURE GAUGE"}, {"pn": "0-200D", "sn": "EF0550", "name": "DIGITAL TIRE PRESSURE GAUGE"}, {"pn": "0-200D", "sn": "EF0551", "name": "DIGITAL TIRE PRESSURE GAUGE"}, {"pn": "0-200D", "sn": "EF0552", "name": "DIGITAL TIRE PRESSURE GAUGE"}, {"pn": "0-200D", "sn": "EF0553", "name": "DIGITAL TIRE PRESSURE GAUGE"}, {"pn": "0-200D", "sn": "EF0555", "name": "DIGITAL TIRE PRESSURE GAUGE"}, {"pn": "0-200D", "sn": "EF0556", "name": "DIGITAL TIRE PRESSURE GAUGE"}, {"pn": "0-200D", "sn": "EF0558", "name": "DIGITAL TIRE PRESSURE GAUGE"}, {"pn": "0-200D", "sn": "EF1107", "name": "DIGITAL TIRE PRESSURE GAUGE"}, {"pn": "0-200D", "sn": "EF1110", "name": "DIGITAL TIRE PRESSURE GAUGE"}, {"pn": "0-200D", "sn": "EF1223", "name": "DIGITAL TIRE PRESSURE GAUGE"}, {"pn": "0-200D", "sn": "EF1224", "name": "DIGITAL TIRE PRESSURE GAUGE"}, {"pn": "0-200D", "sn": "EF1225", "name": "DIGITAL TIRE PRESSURE GAUGE"}, {"pn": "0-200D", "sn": "EF1226", "name": "DIGITAL TIRE PRESSURE GAUGE"}, {"pn": "0-200D", "sn": "EF1227", "name": "DIGITAL TIRE PRESSURE GAUGE"}, {"pn": "0-200D", "sn": "EF1228", "name": "DIGITAL TIRE PRESSURE GAUGE"}, {"pn": "0-200D", "sn": "EF1229", "name": "DIGITAL TIRE PRESSURE GAUGE"}, {"pn": "0-200D", "sn": "EF1312", "name": "DIGITAL TIRE PRESSURE GAUGE"}, {"pn": "0-200D", "sn": "EF1314", "name": "DIGITAL TIRE PRESSURE GAUGE"}, {"pn": "0-200D", "sn": "EF1315", "name": "DIGITAL TIRE PRESSURE GAUGE"}, {"pn": "0-200D", "sn": "EF1316", "name": "DIGITAL TIRE PRESSURE GAUGE"}, {"pn": "0-200D", "sn": "EF1317", "name": "DIGITAL TIRE PRESSURE GAUGE"}, {"pn": "0-200D", "sn": "EF1318", "name": "DIGITAL TIRE PRESSURE GAUGE"}, {"pn": "0-200D", "sn": "EF1323", "name": "DIGITAL TIRE PRESSURE GAUGE"}, {"pn": "0-200D", "sn": "EF1324", "name": "DIGITAL TIRE PRESSURE GAUGE"}, {"pn": "0-200D", "sn": "EF1325", "name": "DIGITAL TIRE PRESSURE GAUGE"}, {"pn": "0-200D", "sn": "EF1326", "name": "DIGITAL TIRE PRESSURE GAUGE"}, {"pn": "0-200D", "sn": "EF1327", "name": "DIGITAL TIRE PRESSURE GAUGE"}, {"pn": "0-200D", "sn": "EF1328", "name": "DIGITAL TIRE PRESSURE GAUGE"}, {"pn": "0-200D", "sn": "EF1330", "name": "DIGITAL TIRE PRESSURE GAUGE"}, {"pn": "0-200D", "sn": "EF1331", "name": "DIGITAL TIRE PRESSURE GAUGE"}, {"pn": "0-200D", "sn": "EF1332", "name": "DIGITAL TIRE PRESSURE GAUGE"}, {"pn": "0-200D", "sn": "EF1333", "name": "DIGITAL TIRE PRESSURE GAUGE"}, {"pn": "0-200D", "sn": "EF1335", "name": "DIGITAL TIRE PRESSURE GAUGE"}, {"pn": "0-200D", "sn": "EF1336", "name": "DIGITAL TIRE PRESSURE GAUGE"}, {"pn": "0-200D", "sn": "EF1337", "name": "DIGITAL TIRE PRESSURE GAUGE"}, {"pn": "0-200D", "sn": "EF1338", "name": "DIGITAL TIRE PRESSURE GAUGE"}, {"pn": "0-200D", "sn": "EF1339", "name": "DIGITAL TIRE PRESSURE GAUGE"}, {"pn": "02-0526-0110", "sn": "3308000601", "name": "GATO TRIPODE"}, {"pn": "02-0536-0110", "sn": "7182070802", "name": "JACK TRIPOD 5 TON"}, {"pn": "02-7802-0111", "sn": "1298419212", "name": "JACK TRIPOD 12T"}, {"pn": "02-7802-0111", "sn": "1390669502", "name": "JACK TRIPOD 12T"}, {"pn": "02-7802-0111", "sn": "8563140901", "name": "JACK TRIPOD 12T"}, {"pn": "02-7802-0111", "sn": "8563140902", "name": "JACK TRIPOD 12T"}, {"pn": "02-7802-0111", "sn": "8605130201", "name": "JACK TRIPOD 12T"}, {"pn": "02-7802-0111", "sn": "8605130202", "name": "JACK TRIPOD 12T"}, {"pn": "02-7822-0110", "sn": "1381293411", "name": "JACK TRIPOD 5T"}, {"pn": "02-7822-0110", "sn": "1634599812", "name": "JACK TRIPOD 5T"}, {"pn": "02-7822-0110", "sn": "8577130201", "name": "JACK TRIPOD 5T"}, {"pn": "02-7822-0110", "sn": "8577130202", "name": "JACK TRIPOD 5T"}, {"pn": "02-7822-0110", "sn": "9933140901", "name": "JACK TRIPOD 5T"}, {"pn": "0-300", "sn": "EF0550", "name": "GAUGE PRESS"}, {"pn": "0-300", "sn": "EF0551", "name": "GAUGE PRESS"}, {"pn": "0-3000", "sn": "21624", "name": "INDICATOR"}, {"pn": "0-3000", "sn": "EF0040", "name": "INDICATOR"}, {"pn": "0-4000 PSI", "sn": "591-01", "name": "GAUGE PRESSURE 0-4000 PSI"}, {"pn": "0-4000 PSI", "sn": "591-02", "name": "GAUGE PRESSURE 0-4000 PSI"}, {"pn": "0-4000 PSI", "sn": "EF0547", "name": "GAUGE PRESSURE 0-4000 PSI"}, {"pn": "0-4000 PSI", "sn": "EF0571", "name": "GAUGE PRESSURE 0-4000 PSI"}, {"pn": "0-4000 PSI", "sn": "EF0572", "name": "GAUGE PRESSURE 0-4000 PSI"}, {"pn": "0-4000 PSI", "sn": "EF0573", "name": "GAUGE PRESSURE 0-4000 PSI"}, {"pn": "0-4000 PSI", "sn": "EF0575", "name": "GAUGE PRESSURE 0-4000 PSI"}, {"pn": "0-4000 PSI", "sn": "EF0576", "name": "GAUGE PRESSURE 0-4000 PSI"}, {"pn": "0-4000 PSI", "sn": "EF-20210309", "name": "GAUGE PRESSURE 0-4000 PSI"}, {"pn": "0-4000 PSI", "sn": "EF-20210310", "name": "GAUGE PRESSURE 0-4000 PSI"}, {"pn": "0-4000 PSI", "sn": "EF-20210311", "name": "GAUGE PRESSURE 0-4000 PSI"}, {"pn": "0-4000 PSI", "sn": "EF-20210312", "name": "GAUGE PRESSURE 0-4000 PSI"}, {"pn": "0-4000 PSI", "sn": "EF-20210313", "name": "GAUGE PRESSURE 0-4000 PSI"}, {"pn": "0-5000PSI", "sn": "T76751", "name": "MANOMETRO 0- 5000PSI"}, {"pn": "0-600 PSI", "sn": "EF0569", "name": "PRESSURE GAUGE  0-600 PSI"}, {"pn": "0-600 PSI", "sn": "EF0570", "name": "PRESSURE GAUGE  0-600 PSI"}, {"pn": "7010", "sn": "70101509027", "name": "CALIBRATION UNIT"}, {"pn": "101-00184-463", "sn": "3005", "name": "PITOT STATIC TEST"}, {"pn": "101-01170", "sn": "244", "name": "DIGITAL PITOT STATIC TEST SET"}, {"pn": "102039-00", "sn": "IP57605", "name": "DIGITAL VACUOMETER"}, {"pn": "1226L99", "sn": "192474661", "name": "THOMAS 4184 ABS pepel thermohygrometer"}, {"pn": "1226L99", "sn": "200269705", "name": "THOMAS 4184 ABS pepel thermohygrometer"}, {"pn": "1226L99", "sn": "200315370", "name": "THOMAS 4184 ABS pepel thermohygrometer"}, {"pn": "123020-001", "sn": "6012", "name": "CHARGER ANALYZER CHRISTIE"}, {"pn": "135160", "sn": "EF1219", "name": "REGULATOR NITROGEN"}, {"pn": "14-6805-6010", "sn": "4256070902", "name": "PRESSURE GAUGE 0 - 300 PSI"}, {"pn": "14-6805-6010", "sn": "4256070903", "name": "PRESSURE GAUGE 0 - 300 PSI"}, {"pn": "14-6807-6011", "sn": "2301091007", "name": "REGULATOR PRESS TIRE 0-300 PSI"}, {"pn": "14-6808-6000", "sn": "4457070904", "name": "REGULATOR PRESS 0 - 4000 PSI"}, {"pn": "14FME8", "sn": "EF0530", "name": "GAUGE PRESS 0-300 PSI"}, {"pn": "14FME8", "sn": "EF0531", "name": "GAUGE PRESS 0-300 PSI"}, {"pn": "150", "sn": "15009110022", "name": "PIE DE REY ANALOGO 6\""}, {"pn": "150", "sn": "15009110335", "name": "PIE DE REY ANALOGO 6\""}, {"pn": "1587", "sn": "47650121", "name": "MULTIMETER"}, {"pn": "171051", "sn": "EF0205", "name": "GAUGE BOTTLE OXYGEN (0-2000 PSI)"}, {"pn": "19030675", "sn": "IAMA027", "name": "GAUGE 0-15 PSI"}, {"pn": "19350", "sn": "193501927150", "name": "WRIST STRAP TESTER"}, {"pn": "19350", "sn": "193501927178", "name": "WRIST STRAP TESTER"}, {"pn": "19350", "sn": "193501927180", "name": "WRIST STRAP TESTER"}, {"pn": "19350", "sn": "193501940062", "name": "WRIST STRAP TESTER"}, {"pn": "19350", "sn": "193501940066", "name": "WRIST STRAP TESTER"}, {"pn": "19350", "sn": "193502214254", "name": "WRIST STRAP TESTER"}, {"pn": "19350", "sn": "193502214256", "name": "WRIST STRAP TESTER"}, {"pn": "19350", "sn": "193502214257", "name": "WRIST STRAP TESTER"}, {"pn": "19350", "sn": "193502214260", "name": "WRIST STRAP TESTER"}, {"pn": "200951A", "sn": "104718-11", "name": "NLG NLG JACK ADAPTER"}, {"pn": "200951A", "sn": "104824-06", "name": "NLG NLG JACK ADAPTER"}, {"pn": "200951A", "sn": "104824-07", "name": "NLG NLG JACK ADAPTER"}, {"pn": "200951A", "sn": "105578-05", "name": "NLG NLG JACK ADAPTER"}, {"pn": "200951A", "sn": "110517-01", "name": "NLG NLG JACK ADAPTER"}, {"pn": "200951A", "sn": "110517-02", "name": "NLG NLG JACK ADAPTER"}, {"pn": "200951A", "sn": "SRM-218-00090", "name": "NLG NLG JACK ADAPTER"}, {"pn": "200951A", "sn": "SRM-218-00223", "name": "NLG NLG JACK ADAPTER"}, {"pn": "201L-254Q", "sn": "EF0507", "name": "PIC GAUGE 0-4000 PSI/ 0-280 BAR"}, {"pn": "201L-254Q", "sn": "EF0508", "name": "PIC GAUGE 0-4000 PSI/ 0-280 BAR"}, {"pn": "2030ES JLG", "sn": "1200006335", "name": "PLATAFORMA DE TIJERA JLG"}, {"pn": "2416S", "sn": "SAN622", "name": "COMPARADOR DE CARATULA  1.0\" / 0.001"}, {"pn": "24320", "sn": "EF1001", "name": "TORQUEMETER 1/4  20 - 200  IN-LB"}, {"pn": "24320", "sn": "EF1002", "name": "TORQUEMETER 1/4  20 - 200  IN-LB"}, {"pn": "24320", "sn": "EF1003", "name": "TORQUEMETER 1/4  20 - 200  IN-LB"}, {"pn": "24320", "sn": "EF1004", "name": "TORQUEMETER 1/4  20 - 200  IN-LB"}, {"pn": "24320", "sn": "EF1005", "name": "TORQUEMETER 1/4  20 - 200  IN-LB"}, {"pn": "24335", "sn": "2032018", "name": "TORCOMETRO   10 \n- 150  FT - LB"}, {"pn": "24335", "sn": "10312015", "name": "TORCOMETRO   10 \n- 150  FT - LB"}, {"pn": "24335", "sn": "EF0502", "name": "TORCOMETRO   10 \n- 150  FT - LB"}, {"pn": "24335", "sn": "EF0504", "name": "TORCOMETRO   10 \n- 150  FT - LB"}, {"pn": "24335", "sn": "EF0505", "name": "TORCOMETRO   10 \n- 150  FT - LB"}, {"pn": "24335", "sn": "EF0506", "name": "TORCOMETRO   10 \n- 150  FT - LB"}, {"pn": "24335", "sn": "EF0507", "name": "TORCOMETRO   10 \n- 150  FT - LB"}, {"pn": "24335", "sn": "EF0508", "name": "TORCOMETRO   10 \n- 150  FT - LB"}, {"pn": "24335", "sn": "EF0509", "name": "TORCOMETRO   10 \n- 150  FT - LB"}, {"pn": "24335", "sn": "EF0524", "name": "TORCOMETRO   10 \n- 150  FT - LB"}, {"pn": "24335", "sn": "EF0525", "name": "TORCOMETRO   10 \n- 150  FT - LB"}, {"pn": "24335", "sn": "EF0526", "name": "TORCOMETRO   10 \n- 150  FT - LB"}, {"pn": "24335", "sn": "EF0527", "name": "TORCOMETRO   10 \n- 150  FT - LB"}, {"pn": "24335", "sn": "EF0530", "name": "TORCOMETRO   10 \n- 150  FT - LB"}, {"pn": "24335", "sn": "EF0531", "name": "TORCOMETRO   10 \n- 150  FT - LB"}, {"pn": "24335", "sn": "EF0532", "name": "TORCOMETRO   10 \n- 150  FT - LB"}, {"pn": "24335", "sn": "EF0533", "name": "TORCOMETRO   10 \n- 150  FT - LB"}, {"pn": "24335", "sn": "EF0538", "name": "TORCOMETRO   10 \n- 150  FT - LB"}, {"pn": "24335", "sn": "EF0539", "name": "TORCOMETRO   10 \n- 150  FT - LB"}, {"pn": "24335", "sn": "EF0559", "name": "TORCOMETRO   10 \n- 150  FT - LB"}, {"pn": "24335", "sn": "EF0577", "name": "TORCOMETRO   10 \n- 150  FT - LB"}, {"pn": "24335", "sn": "EF1006", "name": "TORCOMETRO   10 \n- 150  FT - LB"}, {"pn": "24335", "sn": "EF1007", "name": "TORCOMETRO   10 \n- 150  FT - LB"}, {"pn": "24335", "sn": "EF1008", "name": "TORCOMETRO   10 \n- 150  FT - LB"}, {"pn": "24335", "sn": "EF1009", "name": "TORCOMETRO   10 \n- 150  FT - LB"}, {"pn": "24335", "sn": "EF1010", "name": "TORCOMETRO   10 \n- 150  FT - LB"}, {"pn": "24335", "sn": "EF1238", "name": "TORCOMETRO   10 \n- 150  FT - LB"}, {"pn": "24335", "sn": "EF1239", "name": "TORCOMETRO   10 \n- 150  FT - LB"}, {"pn": "24335", "sn": "EF1240", "name": "TORCOMETRO   10 \n- 150  FT - LB"}, {"pn": "24335", "sn": "EF1241", "name": "TORCOMETRO   10 \n- 150  FT - LB"}, {"pn": "24335", "sn": "EF1242", "name": "TORCOMETRO   10 \n- 150  FT - LB"}, {"pn": "24335", "sn": "EF1243", "name": "TORCOMETRO   10 \n- 150  FT - LB"}, {"pn": "24335", "sn": "EF1244", "name": "TORCOMETRO   10 \n- 150  FT - LB"}, {"pn": "24335", "sn": "EF1245", "name": "TORCOMETRO   10 \n- 150  FT - LB"}, {"pn": "24335", "sn": "EF1246", "name": "TORCOMETRO   10 \n- 150  FT - LB"}, {"pn": "24335", "sn": "EF1247", "name": "TORCOMETRO   10 \n- 150  FT - LB"}, {"pn": "24340", "sn": "1021", "name": "TORQUIMETRO  FT- LB  25-250"}, {"pn": "24340", "sn": "EF1022", "name": "TORQUIMETRO  FT- LB  25-250"}, {"pn": "24340", "sn": "EF1023", "name": "TORQUIMETRO  FT- LB  25-250"}, {"pn": "24340", "sn": "EF1024", "name": "TORQUIMETRO  FT- LB  25-250"}, {"pn": "25003MRMH", "sn": "914058478", "name": "TORQUIMETER 500\n-2500 IN-LB"}, {"pn": "251009AW02L", "sn": "8920", "name": "MANOMETRO 0- 200PSI"}, {"pn": "251009SW", "sn": "IAMA002", "name": "PRESSURE GAUGE"}, {"pn": "25-109-SW-02L-\n3000", "sn": "IAMA023", "name": "GAUGE"}, {"pn": "281QN", "sn": "1211LLF", "name": "DIAL INDICATOR"}, {"pn": "287", "sn": "22740006", "name": "Multimetro Fluke"}, {"pn": "3000PSI", "sn": "SR4-J", "name": "REGULATORY HIGH\n- HIGH"}, {"pn": "3000PSI", "sn": "SR4J-1", "name": "REGULATORY HIGH\n- HIGH"}, {"pn": "3000PSI", "sn": "TPR250-500-590", "name": "REGULATORY HIGH\n- HIGH"}, {"pn": "303010-0004", "sn": "146707", "name": "LE02/03-00109-\n03/300 BAR/G 1/4"}, {"pn": "303010-0004", "sn": "147682", "name": "LE02/03-00109-03/300 BAR/G 1/4"}, {"pn": "3138", "sn": "EFHIG1", "name": "TERMOHIGROMETRO"}, {"pn": "380560", "sn": "H180819", "name": "MILLIOHM METER"}, {"pn": "380560", "sn": "H2015821", "name": "MILLIOHM METER"}, {"pn": "40200TW38I", "sn": "123908824/IA", "name": "TORQUE WRENCH 40-200 IN-LB 3/8"}, {"pn": "4040-90080-06", "sn": "221755385", "name": "TERMÓMETRO RASTREABLE CON RELOJ,MONITOR DE HUMEDAD"}, {"pn": "508668-201", "sn": "370", "name": "SYSTEM DIAGNOSTIC KIT"}, {"pn": "5100S028", "sn": "2993216/RIMA-28904", "name": "HOSE"}, {"pn": "532-120", "sn": "18242736", "name": "VERNIER CALIPER"}, {"pn": "532-120", "sn": "18242789", "name": "VERNIER CALIPER"}, {"pn": "532-120", "sn": "18280645", "name": "VERNIER CALIPER"}, {"pn": "532-120", "sn": "18280927", "name": "VERNIER CALIPER"}, {"pn": "566A72SA101", "sn": "0919/RIMA-14500", "name": "AISLE MARKING EMERG"}, {"pn": "5URG2", "sn": "H200421216", "name": "INSULATION RESISTANCE TESTER"}, {"pn": "5URG2", "sn": "H200421218", "name": "INSULATION RESISTANCE TESTER"}, {"pn": "6012", "sn": "DUE27786", "name": "TORQUE 3/8  20-100 LB.FT"}, {"pn": "6014", "sn": "WUM68826", "name": "TORQUEMETER  50 - 250  LB-FT"}, {"pn": "6014C", "sn": "DHA54419", "name": "TORCOMETRO"}, {"pn": "6015C", "sn": "DPK54246", "name": "TORQUIMETRO  30 - 150  ( FT-LB )"}, {"pn": "6016C", "sn": "DUH54753", "name": "TORQUEMETER  30 - 150  LB-FT"}, {"pn": "6060A", "sn": "1113046426", "name": "TORQUE TIPO CLICK 1/4  10-50 LB -IN"}, {"pn": "6060A", "sn": "1208078908", "name": "TORQUE TIPO CLICK 1/4  10-50 LB -IN"}, {"pn": "6062C", "sn": "DUA05324", "name": "TORQUE TIPO CLICK 1/4 40-200 LB-IN"}, {"pn": "6066N53", "sn": "160768651", "name": "THERMO HIGROMETER"}, {"pn": "6066N53", "sn": "181395223", "name": "THERMO HIGROMETER"}, {"pn": "6066N53", "sn": "181395237", "name": "THERMO HIGROMETER"}, {"pn": "6066N53", "sn": "181746685", "name": "THERMO HIGROMETER"}, {"pn": "640RJZ", "sn": "021-2012", "name": "DIAL DEPTH GAGE"}, {"pn": "7210", "sn": "3194", "name": "Dial Depth Gauge Indicator Type 0-10mm Range 0.01mm Graduation"}, {"pn": "7210", "sn": "8120", "name": "Dial Depth Gauge Indicator Type 0- 10mm Range 0.01mm Graduation"}, {"pn": "7210", "sn": "8137", "name": "Dial Depth Gauge Indicator Type 0- 10mm Range 0.01mm Graduation"}, {"pn": "7445", "sn": "F1006190-7", "name": "Hexagon Wrench"}, {"pn": "7445", "sn": "F1010452-40", "name": "Hexagon Wrench"}, {"pn": "746", "sn": "249441110", "name": "WRIST STRAP TESTER"}, {"pn": "746", "sn": "265581302", "name": "WRIST STRAP TESTER"}, {"pn": "746", "sn": "EF0068", "name": "WRIST STRAP TESTER"}, {"pn": "7502MRMH", "sn": "614036665", "name": "TORQUIMETER 150 -750 IN-LB"}, {"pn": "751LDIN", "sn": "917500427", "name": "TORQUIMETER 0- 75 IN.LB."}, {"pn": "751LDIN", "sn": "917500428", "name": "TORQUIMETER 0- 75 IN.LB."}, {"pn": "752MFRMH", "sn": "215602376", "name": "TORQUIMETER 05- 75 FT-LB"}, {"pn": "752MFRMH", "sn": "715074102", "name": "TORQUIMETER 05-75 FT-LB"}, {"pn": "78-212", "sn": "EF0095", "name": "Calibrador Metrico"}, {"pn": "80935229", "sn": "IADM001", "name": "DEPTH MICROMETER"}, {"pn": "82201B-00", "sn": "X0014OEB1V", "name": "DIGITAL PROTACTOR"}, {"pn": "826-8128", "sn": "EF0072", "name": "GAS REGULATOR 0-4000 PSI"}, {"pn": "826-8128", "sn": "EF0073-1", "name": "GAS REGULATOR 0-4000 PSI"}, {"pn": "826-8128", "sn": "EF0073-2", "name": "GAS REGULATOR 0-4000 PSI"}, {"pn": "826-8128", "sn": "EF0074", "name": "GAS REGULATOR 0-4000 PSI"}, {"pn": "826-8128", "sn": "EF0076", "name": "GAS REGULATOR 0-4000 PSI"}, {"pn": "901-13590-3", "sn": "2562", "name": "VIBREX 2000- BALANCER ANALYZER KIT"}, {"pn": "920-4-15CS", "sn": "1608200071", "name": "DIGITAL SYSTEM"}, {"pn": "9338E70", "sn": "221397643", "name": "THERMOMETER"}, {"pn": "9338E70", "sn": "221749468", "name": "THERMOMETER"}, {"pn": "9338E70", "sn": "221749472", "name": "THERMOMETER"}, {"pn": "9891064001", "sn": "1326-064-087A", "name": "CALIBRATOR VCM-100"}, {"pn": "9899603001", "sn": "1324-603001-050A", "name": "SUPER MASTER CHARGER"}, {"pn": "98S12005001000", "sn": "106", "name": "SET FOR REPLENESHING OF NITROGEN"}, {"pn": "98S12005001000", "sn": "109707-06", "name": "SET FOR REPLENESHING OF NITROGEN"}, {"pn": "98S27005001002", "sn": "106422-02", "name": "DIGITAL INCLINOMETER"}, {"pn": "98S27005001002", "sn": "204", "name": "DIGITAL INCLINOMETER"}, {"pn": "ACL800", "sn": "4885", "name": "MEGOHMETER KIT"}, {"pn": "ACX-100-1", "sn": "386GX", "name": "DIGITAL CABLE TENSION METER 5-100 LBS"}, {"pn": "AISI316SS", "sn": "GS-A3", "name": "GAUGE"}, {"pn": "ALT-8000", "sn": "1000685499", "name": "RADIO ALTIMETER TEST SET"}, {"pn": "ATR42-723", "sn": "8678/IA", "name": "AIR DATA ACCESSORIES KIT"}, {"pn": "AVX-10K", "sn": "1000000588", "name": "AVX-10K"}, {"pn": "BCA-1210", "sn": "0243-121-0531", "name": "BATTERY CHARGER ANALYZER"}, {"pn": "BT40603", "sn": "5156", "name": "ELT TESTER"}, {"pn": "BU-2581-AM", "sn": "IAMA-54625", "name": "PRESSURE GAUGE"}, {"pn": "BU-2581-AM", "sn": "IAMA-54625-1", "name": "PRESSURE GAUGE"}, {"pn": "BU-2581-AQ", "sn": "IAMA-52501", "name": "PRESSURE GAUGE"}, {"pn": "BU-2581-AQ", "sn": "IAMA-52501-1", "name": "PRESSURE GAUGE"}, {"pn": "BU-2581-AQ", "sn": "IAMA-52501-2", "name": "PRESSURE GAUGE"}, {"pn": "BU-2581-AQ", "sn": "IAMA-52501-3", "name": "PRESSURE GAUGE"}, {"pn": "CD-6-ASX-B", "sn": "14904832", "name": "DIGITAL CALIBRATOR"}, {"pn": "CD-6ASX-B", "sn": "16904852", "name": "DIGITAL CALIBRATOR"}, {"pn": "CGA540", "sn": "62", "name": "REGULATOR OXYGEN"}, {"pn": "CGA540", "sn": "EASY2202-01", "name": "REGULATOR OXYGEN"}, {"pn": "CGA540", "sn": "EASY2202-02", "name": "REGULATOR OXYGEN"}, {"pn": "CGA540", "sn": "EASY2202-03", "name": "REGULATOR OXYGEN"}, {"pn": "CGA540", "sn": "EASY2202-04", "name": "REGULATOR OXYGEN"}, {"pn": "CGA540", "sn": "EF1332", "name": "REGULATOR OXYGEN"}, {"pn": "CGA540", "sn": "EF1333", "name": "REGULATOR OXYGEN"}, {"pn": "CGA540", "sn": "EF1334", "name": "REGULATOR OXYGEN"}, {"pn": "CGA540", "sn": "EF1335", "name": "REGULATOR OXYGEN"}, {"pn": "CGA580", "sn": "9762043", "name": "NITROGEN  REGULATOR"}, {"pn": "CGA580", "sn": "9773136", "name": "NITROGEN  REGULATOR"}, {"pn": "CGA580", "sn": "9782024", "name": "NITROGEN  \nREGULATOR"}, {"pn": "CGA580", "sn": "EF0047", "name": "NITROGEN  REGULATOR"}, {"pn": "CGA580", "sn": "EF0048", "name": "NITROGEN  REGULATOR"}, {"pn": "CGA580", "sn": "EF0049", "name": "NITROGEN  REGULATOR"}, {"pn": "CGA580", "sn": "EF0050", "name": "NITROGEN  REGULATOR"}, {"pn": "CGA580", "sn": "EF0053", "name": "NITROGEN  REGULATOR"}, {"pn": "CGA580", "sn": "EF0054", "name": "NITROGEN  REGULATOR"}, {"pn": "CGA580", "sn": "EF0055", "name": "NITROGEN  REGULATOR"}, {"pn": "CGA580", "sn": "EF0056", "name": "NITROGEN  REGULATOR"}, {"pn": "CGA580", "sn": "EF0057", "name": "NITROGEN  REGULATOR"}, {"pn": "CGA580", "sn": "EF0058", "name": "NITROGEN  REGULATOR"}, {"pn": "CGA580", "sn": "EF0059", "name": "NITROGEN  REGULATOR"}, {"pn": "CGA580", "sn": "EF0060", "name": "NITROGEN  REGULATOR"}, {"pn": "CGA580", "sn": "EF0061", "name": "NITROGEN  REGULATOR"}, {"pn": "CGA580", "sn": "EF0062", "name": "NITROGEN  REGULATOR"}, {"pn": "CGA580", "sn": "EF0202", "name": "NITROGEN  REGULATOR"}, {"pn": "CGA580", "sn": "EF0203", "name": "NITROGEN  REGULATOR"}, {"pn": "CGA580", "sn": "EF1220", "name": "NITROGEN  REGULATOR"}, {"pn": "CGA580", "sn": "EF1230", "name": "NITROGEN  REGULATOR"}, {"pn": "CGA580", "sn": "EF1231", "name": "NITROGEN  REGULATOR"}, {"pn": "CGA580", "sn": "EF1233", "name": "NITROGEN  REGULATOR"}, {"pn": "CGA580", "sn": "EF1234", "name": "NITROGEN  REGULATOR"}, {"pn": "CGA580", "sn": "EF1235", "name": "NITROGEN  REGULATOR"}, {"pn": "CGA580", "sn": "EF1236", "name": "NITROGEN  REGULATOR"}, {"pn": "CGA580", "sn": "EF1237", "name": "NITROGEN  REGULATOR"}, {"pn": "CGA580", "sn": "EF1249", "name": "NITROGEN  REGULATOR"}, {"pn": "CGA580", "sn": "EF1251", "name": "NITROGEN  REGULATOR"}, {"pn": "CGA580", "sn": "EF1252", "name": "NITROGEN  REGULATOR"}, {"pn": "CGA580", "sn": "EF1253", "name": "NITROGEN  REGULATOR"}, {"pn": "CGA580", "sn": "EF1254", "name": "NITROGEN  REGULATOR"}, {"pn": "CGA580", "sn": "EF1255", "name": "NITROGEN  REGULATOR"}, {"pn": "CGA580", "sn": "EF1256", "name": "NITROGEN  REGULATOR"}, {"pn": "CGA580", "sn": "EF1257", "name": "NITROGEN  REGULATOR"}, {"pn": "CGA580", "sn": "EF1258", "name": "NITROGEN  REGULATOR"}, {"pn": "CGA580", "sn": "EF1301", "name": "NITROGEN  REGULATOR"}, {"pn": "CGA580", "sn": "EF1302", "name": "NITROGEN  REGULATOR"}, {"pn": "CGA580", "sn": "EF1303", "name": "NITROGEN  REGULATOR"}, {"pn": "CGA580", "sn": "EF1304", "name": "NITROGEN  REGULATOR"}, {"pn": "CGA580", "sn": "EF1305", "name": "NITROGEN  REGULATOR"}, {"pn": "CGA580", "sn": "EF1306", "name": "NITROGEN  REGULATOR"}, {"pn": "CGA580", "sn": "EF1307", "name": "NITROGEN  REGULATOR"}, {"pn": "CGA580", "sn": "EF1310", "name": "NITROGEN  REGULATOR"}, {"pn": "CGA580", "sn": "EF1311", "name": "NITROGEN  REGULATOR"}, {"pn": "CGA580", "sn": "EF1320", "name": "NITROGEN  REGULATOR"}, {"pn": "CGA580", "sn": "EF1321", "name": "NITROGEN  REGULATOR"}, {"pn": "CN622035", "sn": "TW216750", "name": "GAUGE PLASTIC"}, {"pn": "CTH-609", "sn": "JA-TH-001", "name": "THERMOHIGROMETER"}, {"pn": "D453-953S", "sn": "ND080371", "name": "REGULATOR MANIFOLD DOUBLE GAUG"}, {"pn": "DCLA-0605", "sn": "DCLA0605C1123019", "name": "ELECTRONIC DIGITAL VERNIER 0 - 6 IN"}, {"pn": "DCLA-0605", "sn": "DCLA0605C1123026", "name": "ELECTRONIC DIGITAL VERNIER 0 - 6 IN"}, {"pn": "DCLA-0605", "sn": "DCLA0605C1123029", "name": "ELECTRONIC DIGITAL VERNIER 0 - 6 IN"}, {"pn": "DCLA-0605", "sn": "DCLA0605C1123030", "name": "ELECTRONIC DIGITAL VERNIER 0 - 6 IN"}, {"pn": "DCLA-0605", "sn": "DCLA0605C1123030", "name": "ELECTRONIC DIGITAL VERNIER 0 - 6 IN"}, {"pn": "DCLA-0605", "sn": "DCLA0605C1123031", "name": "ELECTRONIC DIGITAL VERNIER 0 - 6 IN"}, {"pn": "DCLA-0605", "sn": "DCLA0605C1123031", "name": "ELECTRONIC DIGITAL VERNIER 0 - 6 IN"}, {"pn": "DCLA-0605", "sn": "EF0105", "name": "ELECTRONIC DIGITAL VERNIER 0 - 6 IN"}, {"pn": "DIBR-0105", "sn": "EF0029", "name": "DIGITAL INDICATOR"}, {"pn": "DL-50", "sn": "2050161124879", "name": "PULL PUSH GAUGE"}, {"pn": "DL-50", "sn": "205180111366", "name": "PULL PUSH GAUGE"}, {"pn": "E-2M", "sn": "IA-01/RIMA-14536", "name": "MANOMETRO 0-100PSI"}, {"pn": "E-2M", "sn": "IA-02/RIMA-14534", "name": "MANOMETRO 0-100PSI"}, {"pn": "EN387-1", "sn": "IA-MA-025", "name": "MANOMETRO 0-20PSI"}, {"pn": "EN837-1", "sn": "IAMA-318", "name": "PRESSURE GAUGE"}, {"pn": "ESDELES", "sn": "1560011669", "name": "WRIST STRAP TESTER"}, {"pn": "ESDELES", "sn": "1560011673", "name": "WRIST STRAP TESTER"}, {"pn": "FENIX", "sn": "YS220114", "name": "BALANZA DIGITAL"}, {"pn": "FLUKE113", "sn": "62861349MV", "name": "MULTIMETER DIGITAL"}, {"pn": "FLUKE115", "sn": "19521693", "name": "MULTIMETER DIGITAL"}, {"pn": "FLUKE115", "sn": "19521716", "name": "MULTIMETER DIGITAL"}, {"pn": "FLUKE115", "sn": "19521724", "name": "MULTIMETER DIGITAL"}, {"pn": "FLUKE115", "sn": "32692600WS", "name": "MULTIMETER DIGITAL"}, {"pn": "FLUKE115", "sn": "32741158WS", "name": "MULTIMETER DIGITAL"}, {"pn": "FLUKE115", "sn": "36480102WS", "name": "MULTIMETER DIGITAL"}, {"pn": "FLUKE115", "sn": "36480105WS", "name": "MULTIMETER DIGITAL"}, {"pn": "FLUKE115", "sn": "36480764WS", "name": "MULTIMETER DIGITAL"}, {"pn": "FLUKE115", "sn": "42120502WS", "name": "MULTIMETER DIGITAL"}, {"pn": "FLUKE115", "sn": "42120503WS", "name": "MULTIMETER DIGITAL"}, {"pn": "FLUKE115", "sn": "42120504WS", "name": "MULTIMETER DIGITAL"}, {"pn": "FLUKE115", "sn": "42120505WS", "name": "MULTIMETER DIGITAL"}, {"pn": "FLUKE115", "sn": "42180417WS", "name": "MULTIMETER DIGITAL"}, {"pn": "FLUKE115", "sn": "42180529WS", "name": "MULTIMETER DIGITAL"}, {"pn": "FLUKE115", "sn": "42180530WS", "name": "MULTIMETER DIGITAL"}, {"pn": "FLUKE115", "sn": "45460216SV", "name": "MULTIMETER DIGITAL"}, {"pn": "FLUKE115", "sn": "45460251SV", "name": "MULTIMETER DIGITAL"}, {"pn": "FLUKE115", "sn": "45460254SV", "name": "MULTIMETER DIGITAL"}, {"pn": "FLUKE115", "sn": "45460255SV", "name": "MULTIMETER DIGITAL"}, {"pn": "FLUKE116", "sn": "60610933MV", "name": "MULTIMETER DIGITAL"}, {"pn": "FLUKE116", "sn": "62434025MV", "name": "MULTIMETER DIGITAL"}, {"pn": "FLUKE116", "sn": "62434031MV", "name": "MULTIMETER DIGITAL"}, {"pn": "FLUKE116", "sn": "62434037MV", "name": "MULTIMETER DIGITAL"}, {"pn": "FLUKE116", "sn": "62434038MV", "name": "MULTIMETER \nDIGITAL"}, {"pn": "FLUKE116", "sn": "62451975MV", "name": "MULTIMETER DIGITAL"}, {"pn": "FLUKE116", "sn": "62452022MV", "name": "MULTIMETER DIGITAL"}, {"pn": "FLUKE116", "sn": "62452140MV", "name": "MULTIMETER DIGITAL"}, {"pn": "FLUKE117", "sn": "92940302", "name": "MULTIMETER DIGITAL"}, {"pn": "FLUKE1507", "sn": "11740129", "name": "INSULATION RESISTANCE TESTER"}, {"pn": "FLUKE1507", "sn": "47150778WS", "name": "INSULATION RESISTANCE TESTER"}, {"pn": "FLUKE1507", "sn": "47150781WS", "name": "INSULATION RESISTANCE TESTER"}, {"pn": "FLUKE1507", "sn": "49130003", "name": "INSULATION RESISTANCE TESTER"}, {"pn": "FLUKE1507", "sn": "49130017", "name": "INSULATION RESISTANCE TESTER"}, {"pn": "FLUKE-59", "sn": "62780288MV", "name": "THERMOMETER"}, {"pn": "FLUKE-59", "sn": "63480597MV", "name": "THERMOMETER"}, {"pn": "G-180", "sn": "IAMA-030", "name": "PRESSURE GAUGE"}, {"pn": "G-180", "sn": "IAMA-031", "name": "PRESSURE GAUGE"}, {"pn": "G-308", "sn": "437225", "name": "REGULADOR DE NITROGENO"}, {"pn": "G-308", "sn": "440283", "name": "REGULADOR DE NITROGENO"}, {"pn": "HAW-10BH+", "sn": "808041", "name": "WEIGTHING BALANCE MEGA"}, {"pn": "HC1399", "sn": "T16138", "name": "PRESSURE GAUGE  0 - 500 PSI"}, {"pn": "HC-1783", "sn": "T40226", "name": "PRESSURE GAUGE"}, {"pn": "HLA2626-HPL020", "sn": "SEC-201L-245RP01", "name": "HIGH PRESSURE REGULATOR"}, {"pn": "HLA2626-HPL020", "sn": "SEC-201L-245RP02", "name": "HIGH PRESSURE REGULATOR"}, {"pn": "HLA2626-HPL020", "sn": "SEC-201L-254R02-A", "name": "HIGH PRESSURE REGULATOR"}, {"pn": "HLA2626-HPL020", "sn": "SEC-201L-254RP01", "name": "HIGH PRESSURE REGULATOR"}, {"pn": "HOUSTON MAX 7T", "sn": "NT220621", "name": "BALANZA DIGITAL"}, {"pn": "HOUSTONMAX", "sn": "NT220516", "name": "DIGITAL BALANCE"}, {"pn": "HT-9815", "sn": "20171008132", "name": "THERMOCOUPLE THERMOMETER"}, {"pn": "HTW4A", "sn": "180203212", "name": "TORQUIMETER 20- 200 IN.LB"}, {"pn": "HTW4A", "sn": "180203214", "name": "TORQUIMETER 20- 200 IN.LB"}, {"pn": "HX601", "sn": "1503011176DN", "name": "DIGITAL PRESSURE GAUGE"}, {"pn": "IFR6000", "sn": "1000684351", "name": "DME SIGNAL GEN."}, {"pn": "IFR6000", "sn": "1000684351/RIMA1\n8892", "name": "DME SIGNAL GEN."}, {"pn": "J6064CX", "sn": "DTH64861", "name": "TORQUE WRENCH 40-200 LB/IN 3/8\""}, {"pn": "J6064CX", "sn": "DUE29883", "name": "TORQUE WRENCH 40-200 LB/IN 3/8\""}, {"pn": "J6064CX", "sn": "DUE29950", "name": "TORQUE WRENCH 40-200 LB/IN 3/8\""}, {"pn": "J6064CX", "sn": "DUE29959", "name": "TORQUE WRENCH 40-200 LB/IN 3/8\""}, {"pn": "J6064CX", "sn": "DUE32407", "name": "TORQUE WRENCH 40-200 LB/IN 3/8\""}, {"pn": "J6064CX", "sn": "DUE34716", "name": "TORQUE WRENCH 40-200 LB/IN 3/8\""}, {"pn": "J6064CX", "sn": "DUE34747", "name": "TORQUE WRENCH 40-200 LB/IN 3/8\""}, {"pn": "J6064CX", "sn": "DUJ62263", "name": "TORQUE WRENCH 40-200 LB/IN 3/8\""}, {"pn": "J6064CX", "sn": "DUJ65106", "name": "TORQUE WRENCH 40-200 LB/IN 3/8\""}, {"pn": "J6064CX", "sn": "DUJ65166", "name": "TORQUE WRENCH 40-200 LB/IN 3/8\""}, {"pn": "J6064CX", "sn": "DUK65966", "name": "TORQUE WRENCH 40-200 LB/IN 3/8\""}, {"pn": "J6064CX", "sn": "DUK70505", "name": "TORQUE WRENCH 40-200 LB/IN 3/8\""}, {"pn": "J6064CX", "sn": "DUK70561", "name": "TORQUE WRENCH 40-200 LB/IN 3/8\""}, {"pn": "J6064CX", "sn": "DUK70582", "name": "TORQUE WRENCH 40-200 LB/IN 3/8\""}, {"pn": "J6064CX", "sn": "DUK70642", "name": "TORQUE WRENCH 40-200 LB/IN 3/8\""}, {"pn": "J6064CX", "sn": "DUK70716", "name": "TORQUE WRENCH 40-200 LB/IN 3/8\""}, {"pn": "J6064CX", "sn": "DUK70728", "name": "TORQUE WRENCH 40-200 LB/IN 3/8\""}, {"pn": "J6064CX", "sn": "DUK70730", "name": "TORQUE WRENCH 40-200 LB/IN 3/8\""}, {"pn": "J6064CX", "sn": "DUK70737", "name": "TORQUE WRENCH 40-200 LB/IN 3/8\""}, {"pn": "J6064CX", "sn": "DVB08767", "name": "TORQUE WRENCH 40-200 LB/IN 3/8\""}, {"pn": "J6064CX", "sn": "DVK49606", "name": "TORQUE WRENCH 40-200 LB/IN 3/8\""}, {"pn": "J6064CX", "sn": "DWD03226", "name": "TORQUE WRENCH 40-200 LB/IN 3/8\""}, {"pn": "J6064CX", "sn": "DWD03237", "name": "TORQUE WRENCH 40-200 LB/IN 3/8\""}, {"pn": "J6064CX", "sn": "DWD03367", "name": "TORQUE WRENCH 40-200 LB/IN 3/8\""}, {"pn": "J6064CX", "sn": "DWH26581", "name": "TORQUE WRENCH 40-200 LB/IN 3/8\""}, {"pn": "J6064CX", "sn": "DWH26818", "name": "TORQUE WRENCH 40-200 LB/IN 3/8\""}, {"pn": "J6064CX", "sn": "DWJ30433", "name": "TORQUE WRENCH 40-200 LB/IN 3/8\""}, {"pn": "J6064CX", "sn": "DWJ30434", "name": "TORQUE WRENCH 40-200 LB/IN 3/8\""}, {"pn": "J6066C", "sn": "DQH35729", "name": "TORQUIMETER 100-1000 LB/IN"}, {"pn": "JET600", "sn": "E1DA-1-2", "name": "REGULAT.NITROG. ALTA -  BAJA"}, {"pn": "JET600", "sn": "EF001", "name": "REGULAT.NITROG. ALTA -  BAJA"}, {"pn": "LP7916", "sn": "IADM-01", "name": "PUSH PULL GAUGE"}, {"pn": "LP7916", "sn": "IADM-02", "name": "PUSH PULL GAUGE"}, {"pn": "M1B-KIT", "sn": "B0007493", "name": "M1B Milliohm Meter"}, {"pn": "M2000", "sn": "12-8467", "name": "DIGITAL WEIGTING SYSTEM"}, {"pn": "MF-50", "sn": "6025", "name": "DYNAMOMETER"}, {"pn": "MS6310", "sn": "MCALC10490", "name": "COMBUSTIBLE GAS LEAK DETECTOR"}, {"pn": "MT308", "sn": "744", "name": "CALBRATOR DE AIRE HASTA 300 PS"}, {"pn": "PFQ809R1", "sn": "EF0505", "name": "PRESSURE GAUGE 0-1000 PSI"}, {"pn": "PSP-405", "sn": "GER141850", "name": "PROGRAMMABLE POWER SUPPLY"}, {"pn": "PWC45200", "sn": "T15-06-2186", "name": "TORQUIMETER"}, {"pn": "PWC45215", "sn": "ECA03/18", "name": "TOOL KIT"}, {"pn": "PWC45215", "sn": "ECA07/16", "name": "TOOL KIT"}, {"pn": "PWC45215", "sn": "PWC", "name": "TOOL KIT"}, {"pn": "PWC45486", "sn": "41", "name": "ICP CONVERTE"}, {"pn": "QD1R200", "sn": "508302862", "name": "TORQUEMETER  40 - 200  LB-IN"}, {"pn": "QD1R50", "sn": "414022070", "name": "TORQUEMETER  10 - 50  LB-IN  CTE 1/4"}, {"pn": "QD1R50", "sn": "507642184", "name": "TORQUEMETER  10 - 50  LB-IN  CTE 1/4"}, {"pn": "QD2FR75", "sn": "107323373", "name": "TORQUEMETER  5 - 75  LB-FT"}, {"pn": "QD2FR75", "sn": "310016885", "name": "TORQUEMETER  5 - 75  LB-FT"}, {"pn": "QD2FR75", "sn": "412605740", "name": "TORQUEMETER  5 - 75  LB-FT"}, {"pn": "QD2FR75", "sn": "412605780", "name": "TORQUEMETER  5 - 75  LB-FT"}, {"pn": "QD2FR75", "sn": "509071410", "name": "TORQUEMETER  5 - 75  LB-FT"}, {"pn": "QD2FR75", "sn": "509071561", "name": "TORQUEMETER  5 - 75  LB-FT"}, {"pn": "QD2FR75", "sn": "713503063", "name": "TORQUEMETER  5 - 75  LB-FT"}, {"pn": "QD2R1000", "sn": "313503561", "name": "TORQUEMETER 200 A 1000 LB - IN"}, {"pn": "QD2R1000", "sn": "412500850", "name": "TORQUEMETER 200 A 1000 LB - IN"}, {"pn": "QD3R150", "sn": "509066438", "name": "TORQUEMETER  30 - 150  LB-FT"}, {"pn": "QD3R150", "sn": "610027797", "name": "TORQUEMETER  30 - 150  LB-FT"}, {"pn": "QD3R150", "sn": "711055898", "name": "TORQUEMETER  30 - 150  LB-FT"}, {"pn": "QD3R250", "sn": "113008345", "name": "TORQUEMETER  50 - 250  LB-FT"}, {"pn": "QD3R250", "sn": "408401393", "name": "TORQUEMETER  50 - 250  LB-FT"}, {"pn": "QD3R250", "sn": "509071057", "name": "TORQUEMETER  50 - 250  LB-FT"}, {"pn": "QD3R250", "sn": "514504237", "name": "TORQUEMETER  50 - 250  LB-FT"}, {"pn": "QD3R250", "sn": "813500719", "name": "TORQUEMETER  50 - 250  LB-FT"}, {"pn": "QJR3200C", "sn": "6840013015", "name": "TORQUIMETER 30- 200 LB-FT"}, {"pn": "RBOX-408", "sn": "I184848", "name": "RESISTENCE DECODE BOX"}, {"pn": "RHP400", "sn": "455B", "name": "REGULADOR DE NITROGENO"}, {"pn": "SCALE-TEK", "sn": "202128066", "name": "DIGITAL SCALE"}, {"pn": "SCZ-106", "sn": "0618-112", "name": "MASTER SIGHT COMPASS"}, {"pn": "ST-10C-2", "sn": "EF1403", "name": "TORQUEMETER 1/4  20 - 200  IN-LB"}, {"pn": "ST-10C-2", "sn": "EF1404", "name": "TORQUEMETER 1/4  20 - 200  IN-LB"}, {"pn": "ST-10C-2", "sn": "EF1405", "name": "TORQUEMETER 1/4  20 - 200  IN-LB"}, {"pn": "ST-10C-2", "sn": "EF1406", "name": "TORQUEMETER 1/4  20 - 200  IN-LB"}, {"pn": "ST-10C-2", "sn": "EF1407", "name": "TORQUEMETER 1/4  20 - 200  IN-LB"}, {"pn": "ST-10C-2", "sn": "EF1408", "name": "TORQUEMETER 1/4  20 - 200  IN-LB"}, {"pn": "SURTEK", "sn": "EF0601", "name": "CALIBRADOR DE GALGAS POR 30 PIEZAS"}, {"pn": "T5-2002-401-00", "sn": "82991", "name": "TENSIOMETER"}, {"pn": "T60-1001C8-1A", "sn": "11225", "name": "TENSIOMETER  10 - 200  LB"}, {"pn": "T60-1001C8-1A", "sn": "30318", "name": "TENSIOMETER  10 - 200  LB"}, {"pn": "TCS-R2", "sn": "4606", "name": "WEIGTHING BALANCE"}, {"pn": "TEC6FUA", "sn": "7926", "name": "TORCOMETRO TIPO RELOJ"}, {"pn": "TEC6FUA", "sn": "7927", "name": "TORCOMETRO TIPO RELOJ"}, {"pn": "THOMAS 4184", "sn": "192456689", "name": "Thermohygrometer"}, {"pn": "TI-007", "sn": "4600", "name": "ULTRASONIC GAUGE"}, {"pn": "TI-25S", "sn": "1400", "name": "ULTRASONIC WALL THICKNESS GAUGE"}, {"pn": "TMHCP13-00-00", "sn": "106592-10", "name": "HYDRAULIC JACK"}, {"pn": "TMHCP13-00-00", "sn": "107439-08", "name": "HYDRAULIC JACK"}, {"pn": "TMHCP13-00-00", "sn": "107439-09", "name": "HYDRAULIC JACK"}, {"pn": "TMHCP13-00-00", "sn": "108976-01", "name": "HYDRAULIC JACK"}, {"pn": "TMHCP13-00-00", "sn": "108976-02", "name": "HYDRAULIC JACK"}, {"pn": "TMHCP13-00-00", "sn": "108976-03", "name": "HYDRAULIC JACK"}, {"pn": "TMHCP13-00-00", "sn": "108976-04", "name": "HYDRAULIC JACK"}, {"pn": "TMHCP13-00-00", "sn": "108976-05", "name": "HYDRAULIC JACK"}, {"pn": "TMHCP13-00-00", "sn": "1723622", "name": "HYDRAULIC JACK"}, {"pn": "TMHCP13-00-00", "sn": "1836001", "name": "HYDRAULIC JACK"}, {"pn": "TMHCP13-00-00", "sn": "1836002", "name": "HYDRAULIC JACK"}, {"pn": "TMHCP13-00-00", "sn": "1836003", "name": "HYDRAULIC JACK"}, {"pn": "TMHCP13-00-00", "sn": "1836604", "name": "HYDRAULIC JACK"}, {"pn": "TMHCP13-00-00", "sn": "1836605", "name": "HYDRAULIC JACK"}, {"pn": "TMHCP13-00-00", "sn": "1836607", "name": "HYDRAULIC JACK"}, {"pn": "TMHCP13-00-00", "sn": "1836608", "name": "HYDRAULIC JACK"}, {"pn": "TMHCP13-00-00", "sn": "19102705", "name": "HYDRAULIC JACK"}, {"pn": "TMHCP13-00-00", "sn": "19102706", "name": "HYDRAULIC JACK"}, {"pn": "TMHCP13-00-00", "sn": "19102707", "name": "HYDRAULIC JACK"}, {"pn": "TMHCP13-00-00", "sn": "1959029", "name": "HYDRAULIC JACK"}, {"pn": "TMHCP13-00-00", "sn": "1959030", "name": "HYDRAULIC JACK"}, {"pn": "TMHCP13-00-00", "sn": "1959031", "name": "HYDRAULIC JACK"}, {"pn": "TMHCP13-00-00", "sn": "1959032", "name": "HYDRAULIC JACK"}, {"pn": "TMHCP13-00-00", "sn": "1959034", "name": "HYDRAULIC JACK"}, {"pn": "TMHCP13-00-00", "sn": "1959036", "name": "HYDRAULIC JACK"}, {"pn": "TMHCP13-00-00", "sn": "1959037", "name": "HYDRAULIC JACK"}, {"pn": "TMHCP13-00-00", "sn": "1959038", "name": "HYDRAULIC JACK"}, {"pn": "TMHCP13-00-00", "sn": "3032", "name": "HYDRAULIC JACK"}, {"pn": "TMHCP13-00-00", "sn": "B6843", "name": "HYDRAULIC JACK"}, {"pn": "TMHNA01-00-00", "sn": "105296-08", "name": "NLG JACK ADAPTER"}, {"pn": "TMHNA01-00-00", "sn": "105578-10", "name": "NLG JACK ADAPTER"}, {"pn": "TMHNA01-00-00", "sn": "110517-05", "name": "NLG JACK ADAPTER"}, {"pn": "TMHNA01-00-00", "sn": "1814001", "name": "NLG JACK ADAPTER"}, {"pn": "TMHNA01-00-00", "sn": "1814002", "name": "NLG JACK ADAPTER"}, {"pn": "TMHNA01-00-00", "sn": "1835607", "name": "NLG JACK ADAPTER"}, {"pn": "TMHNA01-00-00", "sn": "1835608", "name": "NLG JACK ADAPTER"}, {"pn": "TMHNA01-00-00", "sn": "1965315", "name": "NLG JACK ADAPTER"}, {"pn": "TMHNA01-00-00", "sn": "1965323", "name": "NLG JACK ADAPTER"}, {"pn": "TMHNA01-00-00", "sn": "1965325", "name": "NLG JACK ADAPTER"}, {"pn": "TMHNA01-00-00", "sn": "1965326", "name": "NLG JACK ADAPTER"}, {"pn": "TMHNA01-00-00", "sn": "1965327", "name": "NLG JACK ADAPTER"}, {"pn": "TMHNA01-00-00", "sn": "1965328", "name": "NLG JACK ADAPTER"}, {"pn": "TMHNA01-00-00", "sn": "1965329", "name": "NLG JACK ADAPTER"}, {"pn": "TMHNA01-00-00", "sn": "1997608", "name": "NLG JACK ADAPTER"}, {"pn": "TMHNA01-00-00", "sn": "1997609", "name": "NLG JACK ADAPTER"}, {"pn": "TMHNA01-00-00", "sn": "1997610", "name": "NLG JACK ADAPTER"}, {"pn": "TMHNA01-00-00", "sn": "91641", "name": "NLG JACK ADAPTER"}, {"pn": "TMHNA01-00-00", "sn": "98110", "name": "NLG JACK ADAPTER"}, {"pn": "TPR250-500-580", "sn": "35150", "name": "REGULATOR"}, {"pn": "TRQ-21101", "sn": "EF1011", "name": "TORQUEMETER 1/4  10 - 150  IN-LB"}, {"pn": "TRQ-21101", "sn": "EF1012", "name": "TORQUEMETER 1/4  10 - 150  IN-LB"}, {"pn": "TRQ-21101", "sn": "EF1016", "name": "TORQUEMETER 1/4  10 - 150  IN-LB"}, {"pn": "TRQ-21101", "sn": "EF1018", "name": "TORQUEMETER 1/4  10 - 150  IN-LB"}, {"pn": "TRQ-21101", "sn": "EF1019", "name": "TORQUEMETER 1/4  10 - 150  IN-LB"}, {"pn": "TRQ-21101", "sn": "EF1020", "name": "TORQUEMETER 1/4  10 - 150  IN-LB"}, {"pn": "TS-500", "sn": "TS01053", "name": "ULTRASONIC TEST SET"}, {"pn": "TTH-002", "sn": "11594", "name": "THERMOHIGROMET ER"}, {"pn": "TTH-002", "sn": "7719", "name": "THERMOHIGROMET ER"}, {"pn": "TTH-002", "sn": "7721", "name": "THERMOHIGROMET ER"}, {"pn": "TTH-002", "sn": "8917", "name": "THERMOHIGROMET ER"}, {"pn": "UR20311", "sn": "IAMA-060", "name": "GAUGE PRESSURE 0-140 PSI"}, {"pn": "UR20411", "sn": "IAMA-061", "name": "GAUGE PRESSURE 0-140 PSI"}, {"pn": "UT208A", "sn": "H150553518", "name": "PINZA AMPERIMETRICA"}, {"pn": "YF-509", "sn": "140102275", "name": "DIGITAL INSOLATION TESTER"}, {"pn": "ZTA-550", "sn": "443820", "name": "GAUGE PUSH-PULL"}, {"pn": "ZTA-550", "sn": "443823", "name": "GAUGE PUSH-PULL"}, {"pn": "ZTA-550", "sn": "443901", "name": "GAUGE PUSH-PULL"}, {"pn": "ZTA-550", "sn": "443997", "name": "GAUGE PUSH-PULL"}, {"pn": "98S57605001001", "sn": "103176-01", "name": "RH AILERON CHECKING JIG"}, {"pn": "H46834", "sn": "A30159", "name": "NLG PIN EXTRACTOR"}, {"pn": "98S31005000000", "sn": "108913-01", "name": "HARNESS INCIDENSE SENSOR"}, {"pn": "98S27105005002", "sn": "SC1001", "name": "ANTI ROTATION KEY"}, {"pn": "98S27003002000", "sn": "103598", "name": "TRIM ACTUATOR"}, {"pn": "98S07003000001", "sn": "SMP142", "name": "AFT FUS/WING JACK ADAPTER"}, {"pn": "98S07003000001", "sn": "SMP140", "name": "AFT FUS/WING JACK ADAPTER"}, {"pn": "H21969", "sn": "70091", "name": "NLG SH ABS FILL/CHARGE"}, {"pn": "PWC43430", "sn": "N/A", "name": "COVER"}, {"pn": "98S71005001200", "sn": "N/A", "name": "KEY SEPARATE WRENCH"}, {"pn": "PWC43436", "sn": "N/A", "name": "COVER"}, {"pn": "P611845:F0296", "sn": "80118187", "name": "BRUSH GAUGE"}, {"pn": "PCMCIA", "sn": "N/A", "name": "FLASH DISK PC"}, {"pn": "GS23413-1", "sn": "N/A", "name": "SEAL COMPRESSOR"}, {"pn": "T4002152", "sn": "N/A", "name": "GO-NO-GO GAUGE"}, {"pn": "PWC66581", "sn": "N/A", "name": "WEDGE (SETOF4)"}, {"pn": "98S57105018000", "sn": "106732-02", "name": "MILLING TOOL"}, {"pn": "PWC34910-109", "sn": "1", "name": "BOROSCOPE PRATT AND WHITENY INSPECTION KIT"}, {"pn": "98S57002500000", "sn": "SC1005", "name": "WING UP PANEL BOLT E"}, {"pn": "R21819-1000", "sn": "52425-2", "name": "EXTRACTOR"}, {"pn": "101-00901", "sn": "2148", "name": "DIGITAL TURBINE TEMP TESTER"}, {"pn": "N/A", "sn": "N/A", "name": "JUEGO DE LLAVES RACHETS (5 EA)"}, {"pn": "N/A", "sn": "N/A", "name": "JUEGO DE LLAVES MARCA PROTO EN PULGADAS  (9 EA)"}, {"pn": "N/A", "sn": "N/A", "name": "JUEGO DE LLAVES MARCA STANLEY; NUMERICAS (15 EA)"}, {"pn": "KING-945", "sn": "3796", "name": "KIT AIR DATA"}, {"pn": "N/A", "sn": "N/A", "name": "AIR DATA ACCESORIES ATR"}, {"pn": "PMAT-01", "sn": "1106", "name": "PMAT ATR 42/72"}, {"pn": "PWC30506", "sn": "N/A", "name": "TEST RIG NOZZLE"}, {"pn": "N/A", "sn": "N/A", "name": "SET LLAVE MIXTAS PROTO (4EA)"}, {"pn": "N/A", "sn": "N/A", "name": "SET DE BUTEROLAS (10) Y 1 BOTADOR DE BRONCE"}, {"pn": "N/A", "sn": "N/A", "name": "SET DE LLAVES MIXTAS PULGADAS, MARCA PROTO (15 EA)"}, {"pn": "N/A", "sn": "N/A", "name": "JUEGO DE REDUCTORES Y AMPLIADORES (7 EA)"}, {"pn": "N/A", "sn": "N/A", "name": "COPA 2-1/4 MARCA STANLEY- CUADRANTE ¾"}, {"pn": "N/A", "sn": "N/A", "name": "COPA 2´´ CUADRANTE ¾ MARCA CHROME"}, {"pn": "N/A", "sn": "N/A", "name": "COPA 1-3/4 MARCA STANLEY CUADRANTE ¾"}, {"pn": "N/A", "sn": "N/A", "name": "COPA 1-5/8 MARCA URREA CUADRANTE ¾"}, {"pn": "N/A", "sn": "N/A", "name": "COPA 1-3/8 MARCA STANLEY CUANDRANTE ¾"}, {"pn": "N/A", "sn": "1-7/16     1-1/2     1-3/8", "name": "SET DE COPAS MARCA PROTO CUADRANTE DE MEDIA (3EA)"}, {"pn": "N/A", "sn": "1     1-1/16     1-1/8      1      13/16", "name": "SET DE COPAS MARCA PROTO CUADRANTE DE MEDIA (5EA)"}, {"pn": "N/A", "sn": "N/A", "name": "COPA CORTA DE 1´ Y 15/16 CUADRANTE ⅜"}, {"pn": "N/A", "sn": "N/A", "name": "COPA RUDDER DAMPER 1-1/16"}, {"pn": "N/A", "sn": "N/A", "name": "COPA SIN MARCA 1-1/4"}, {"pn": "N/A", "sn": "N/A", "name": "COPA CORTO MARCA PROTO 5/16 CUADRANTE ½"}, {"pn": "N/A", "sn": "N/A", "name": "JUEGO DE SINCELES Y BOTADORES PROTO (12EA)"}, {"pn": "N/A", "sn": "N/A", "name": "JUEGO DE COPAS, RACHE Y PALANCAS MARCA STANLEY CUADRANTE DE ½"}, {"pn": "40411G-01", "sn": "N/A", "name": "INTERPHONE"}, {"pn": "N/A", "sn": "N/A", "name": "SET LLAVES TORQUE (11EA)"}, {"pn": "N/A", "sn": "N/A", "name": "SET LLAVES TORQUE EN PULGADAS TEKTON 14EA"}, {"pn": "N/A", "sn": "N/A", "name": "SET LLAVES TORQUE EN PULGADAS TEKTON 14EA"}, {"pn": "N/A", "sn": "N/A", "name": "SET LLAVES TORQUES ABIERTAS (11EA)"}, {"pn": "N/A", "sn": "N/A", "name": "SET DE LLAVES TORQUE FANTASMA BLANCO (6EA)"}, {"pn": "N/A", "sn": "N/A", "name": "SET DE LLAVE BRUJAS CERRADAS (12EA)"}, {"pn": "N/A", "sn": "N/A", "name": "SET DE LLAVES ANTICHISPA (7EA)"}, {"pn": "N/A", "sn": "N/A", "name": "LLAVE TORQUE 1-13/16 MARCA PROTO"}, {"pn": "N/A", "sn": "N/A", "name": "LLAVE BRUJA 1-1/16, 12 PUNTAS ABIERTA"}, {"pn": "N/A", "sn": "N/A", "name": "SET COPAS MARCA PROTO CONTIENE RACHE, PALANCA BARBIQUI Y EXTENCION DE CUADRANTE 1/2"}, {"pn": "N/A", "sn": "N/A", "name": "SET COPAS, RACHE Y EXTENCION DE CUADRANTE ⅜ MARCA PROTO"}, {"pn": "PWC37774", "sn": "N/A", "name": "GUIDE TUBE"}, {"pn": "98S29103000000", "sn": "5", "name": "WRENCHES PRESS XMTR OVHT SENSOR"}, {"pn": "OUT149", "sn": "N/A", "name": "CASE TOOL KIT"}, {"pn": "PWC38268", "sn": "N/A", "name": "TEMPLATE"}, {"pn": "98S53205000000", "sn": "HS566", "name": "PASSENGER VACUUM"}, {"pn": "98S25205000000", "sn": "SRM-217-00066", "name": "PULLEY ASSEMBLY"}, {"pn": "98S57005005000", "sn": "105784-01", "name": "EXTRACTOR TOOLING FOR BOLT WING"}, {"pn": "98S34005000000", "sn": "SRM-218-00041", "name": "ALPHA PROBE PROTRACTOR SET"}, {"pn": "98S34005000000", "sn": "SRM-218-00055", "name": "ALPHA PROBE PROTRACTOR SET"}, {"pn": "DMC899", "sn": "DMC899", "name": "TOOL  KIT"}, {"pn": "98S57005001010", "sn": "103790-01", "name": "WING PANEL REMOVAL KIT"}, {"pn": "BOG", "sn": "01-215-00236-201/214", "name": "FLIGHT CONTROL ENGIN"}, {"pn": "C6GT1048-1-TBAL", "sn": "M17-121", "name": "RIGGING PIN"}, {"pn": "C6GT1047-1-TBAL", "sn": "N/A", "name": "ELEVATOR RIGGING"}, {"pn": "8167-IA", "sn": "N/A", "name": "INSTALLATION TOOL"}, {"pn": "PWC30416", "sn": "N/A", "name": "PULLER FUEL NOZLEE"}, {"pn": "H46828", "sn": "107402", "name": "NLG WHEEL AXLE NUT A"}, {"pn": "H46838", "sn": "108855", "name": "ADAPTOR (2EA)"}, {"pn": "121666-010", "sn": "N/A", "name": "CALIBRATION CABLE"}, {"pn": "17TES0078", "sn": "N/A", "name": "CABLE CBR CVR DOWNLOAD"}, {"pn": "98S71003010000", "sn": "N/A", "name": "GAUGE GO NO GO"}, {"pn": "98S71003009000", "sn": "1003", "name": "WRENCH-R/I ENGINE SH"}, {"pn": "360-04289-000", "sn": "NE0000012", "name": "PTE"}, {"pn": "H21973", "sn": "SM805", "name": "MLG LOCK SPRING TENS TOOL"}, {"pn": "98S34405000000", "sn": "10534501", "name": "ADAPTER CABLE"}, {"pn": "9000441-111", "sn": "SWM12179", "name": "SOFWERE EDDIT"}, {"pn": "N/A", "sn": "N/A", "name": "PUNTAS GRASERAS (4EA)"}, {"pn": "N/A", "sn": "N/A", "name": "PUNTAS GRASERAS CAJA MADERA (10EA)"}, {"pn": "IA-PWC32811", "sn": "N/A", "name": "BLANKING PLATE"}, {"pn": "98S57105020200-BREV", "sn": "10/02", "name": "BOLT GUIDE TOOL"}, {"pn": "KS5566", "sn": "26530", "name": "ELECTRO SONIC CLEANER"}, {"pn": "8045H-H-GYNL", "sn": "HH452818", "name": "HAND TESTER - CABLE"}, {"pn": "MODEL 750X", "sn": "N/A", "name": "DRILL BITS"}, {"pn": "C47647", "sn": "96779", "name": "NLG TORQ NUT EXT"}, {"pn": "H46830", "sn": "82287", "name": "NLG SH ABS INTL CONE"}, {"pn": "H46831", "sn": "93921", "name": "NLG BARREL NUT R/I A"}, {"pn": "C47648", "sn": "N/A", "name": "NLG TORQUE LINK NUT"}, {"pn": "81154-30", "sn": "40509346", "name": "DATA LOADER KIT"}, {"pn": "3/3-7/8", "sn": "N/A", "name": "HEX TORQUE EXT (2EA)"}, {"pn": "11001", "sn": "N/A", "name": "BOX END WRENCH 12 POINT"}, {"pn": "IA-T-0634048-00", "sn": "´001", "name": "MOUNTING BLOCK"}, {"pn": "47-093", "sn": "N/A", "name": "“D” HSS CHUCKING REAMER"}, {"pn": "PWC30530", "sn": "7364211464", "name": "PLUG FUEL NOZZLE (2EA)"}, {"pn": "2755", "sn": "27550169", "name": "VALVE CONN"}, {"pn": "12-01013", "sn": "N/A", "name": "MAG TIMING LIGHT"}, {"pn": "314150", "sn": "1862708", "name": "GREASE NOZZLE"}, {"pn": "PWC34416", "sn": "N/A", "name": "TOOL PULLER"}, {"pn": "327265", "sn": "N/A", "name": "ADAPTER RUBBER 90"}, {"pn": "32479-001", "sn": "N/A", "name": "ADAPTER"}, {"pn": "PWC34405", "sn": "N/A", "name": "LEAK TESTER"}, {"pn": "PWC30405", "sn": "N/A", "name": "TWIN"}, {"pn": "PWC34416", "sn": "N/A", "name": "TOOL PULLER"}, {"pn": "12-16901", "sn": "30-16684", "name": "DUAL MAG SYNCHRON W/ TWEETER"}, {"pn": "11-14701", "sn": "10-18119", "name": "CIRCUIT BREAKER LOCKOUT RING (5EA)"}, {"pn": "950-317", "sn": "12120212", "name": "DIGITAL PROTACTOR"}, {"pn": "N/A", "sn": "N/A", "name": "ULTRASONIC CLEANER"}, {"pn": "SPKJ-DX12-02410ATS", "sn": "880082061648441", "name": "SPARK PLUG CLEAMER & TESTER KIT"}, {"pn": "SPKJ-DX12-02410ATS", "sn": "880082061648441", "name": "SPARK PLUG CLEAMER & TESTER KIT ACCESORIOS"}, {"pn": "RDM-1301BN", "sn": "5063000017", "name": "TALADRO DE BANCO VERTICAL"}, {"pn": "G747", "sn": "02-1-2595", "name": "CHERRY MAX NEUMATICA"}, {"pn": "G747", "sn": "19-10717", "name": "CHERRY MAX NEUMATICA"}, {"pn": "G84", "sn": "1-2068", "name": "MAXI BOLT NEUMATICA"}, {"pn": "TLR308", "sn": "T01 // T02", "name": "TALADRO NEUMATICO ⅜ REVERSIBLE (AMARILLO 2EA)"}, {"pn": "T023995", "sn": "IA4", "name": "RAPIDA DE 90 NEUMATICA"}, {"pn": "CP785", "sn": "02292L //TN03", "name": "TALADRO ⅜ NEUMATICÓ"}, {"pn": "AT30", "sn": "IA-M01", "name": "REMACHADORA NEUMATICA"}, {"pn": "7RAMC1", "sn": "A01M201033", "name": "DESTORNILLADOR NEUMATICO"}, {"pn": "G750A", "sn": "1-1437", "name": "MAXIBOLT NEUMATICA"}, {"pn": "G800", "sn": "1-5412", "name": "MAXIBOLT MANUAL"}, {"pn": "A042700", "sn": "1380983", "name": "MANDRIL AND BASE ASSEMBLY"}, {"pn": "EA991446", "sn": "4512333", "name": "COUPLING HALF"}, {"pn": "98S07000005000", "sn": "105568-03", "name": "SCREW DRIVER"}, {"pn": "MODEL E50", "sn": "10-17747", "name": "MAGNETO SYNCHONIZER"}, {"pn": "N/A", "sn": "RR-01", "name": "RAPIDA RECTA"}, {"pn": "SD12524-1", "sn": "N/A", "name": "WRENCH CROWFOOT ENG"}, {"pn": "SD12540-1", "sn": "N/A", "name": "ADAPTER TORQUE WRENCH PROPELLER INSTALLER"}, {"pn": "SD12515-1", "sn": "N/A", "name": "ACORN WING TO FUSE REAR PICKUP BOLT"}, {"pn": "SD12514-1", "sn": "N/A", "name": "ACORN WING TO FUSE INST"}, {"pn": "SD12576-3", "sn": "N/A", "name": "ACORN ALIGNMENT MLG INSTALL"}, {"pn": "SD12576-1", "sn": "N/A", "name": "PIN ALIGNMENT MLG INSTALATION"}, {"pn": "N/A", "sn": "N/A", "name": "JUEGO DE LLAVES MARCA NEIKO (11 EA)"}, {"pn": "PWC38079", "sn": "N/A", "name": "PULLER OIL"}, {"pn": "PWC56528", "sn": "N/A", "name": "DRIFT CARRIER ASSEMBLY"}, {"pn": "A0103275", "sn": "86249009-430", "name": "COLLAR"}, {"pn": "SA010219", "sn": "86249015-860", "name": "SUPPORTCOLLAR"}, {"pn": "SA010181", "sn": "86249015-800", "name": "PACKINGPIECE"}, {"pn": "SA010218", "sn": "86249015-850", "name": "SUPPORTCOLLAR"}, {"pn": "SA010215", "sn": "86249015-820", "name": "PRESSING IN SLEEVE  FOR SMALL BEARING"}, {"pn": "SA010166", "sn": "86249015-760", "name": "PRESSING IN SLEEVE, BEARINGIN VALVE SIDE HALF  HUB"}, {"pn": "SA010214", "sn": "86249015-810", "name": "PRESSING IN SLEEVE FOR LARGE BEARING"}, {"pn": "SA010217", "sn": "86249015-840", "name": "SUPPORTCOLLAR"}, {"pn": "SA010180", "sn": "86249015-790", "name": "BEARINGEXTRACTOR"}, {"pn": "SA010179", "sn": "86249015-780", "name": "BEARINGEXTRACTOR"}, {"pn": "SAM20101", "sn": "86249015-720", "name": "BEARING EXTRACTOR FOR LARGE BEARING"}, {"pn": "SAM20102", "sn": "86249015-730", "name": "BEARING EXTRACTOR FOR LARGE BEARING"}, {"pn": "SAO10216", "sn": "86249015-830", "name": "SUPPORTCOLLAR"}, {"pn": "11135ZR", "sn": "N/A", "name": "MASTER SCREW EXTRACTOR DRILL BIT SET HANSON"}, {"pn": "SA010034", "sn": "86249015-750", "name": "PRESSINGIN SLEEVE, BEARINGIN BRAKE SIDE HALF HUB"}, {"pn": "A045784", "sn": "8629009-850", "name": "PRESSING IN COLLAR"}, {"pn": "A042700", "sn": "86249009-790", "name": "MANDREL AND BASE ASSY"}, {"pn": "A0121779", "sn": "86249009-660", "name": "EXTRACTOR"}, {"pn": "PWC37651", "sn": "06752-2", "name": "DRIFT CARRIER ASSEMBLY"}, {"pn": "SAM20067", "sn": "86286056-270", "name": "TIRE REMOVAL RINGS"}, {"pn": "98S55005000000", "sn": "1503810/ETEC-11114", "name": "RUDDER AND ELEVATOR BALANCING TOOL"}, {"pn": "98S55008501000", "sn": "105360-01", "name": "SINTERS RUDDER REMOVAL FITTING"}, {"pn": "98S07008010000", "sn": "106733", "name": "JACK ADAPTER"}, {"pn": "98S07008010000", "sn": "SMP92", "name": "JACK ADAPTER"}, {"pn": "GS23438-1", "sn": "108773", "name": "SPINNER REMOVAL TOOL SET"}, {"pn": "PWC30556", "sn": "N/A", "name": "OIL FILTER PULLER"}, {"pn": "S4933959-521", "sn": "N/A", "name": "RED CIRCUIT BREAKER RING/ TAG"}, {"pn": "BLANCKING CAP DIFUSER (98S2600300100)", "sn": "ECA11/17", "name": "TAPON PRUEBA EXTINTOR DE MOTOR"}, {"pn": "98S71005001000", "sn": "15-05", "name": "KEY WRENCH ALTERNATOR"}, {"pn": "98S71005000000", "sn": "15/14", "name": "KEY WRENCH ALTERNATOR"}, {"pn": "2426-001", "sn": "1657", "name": "MED BRUTE PULLER UNIT (COLD WORKING MODELO MB-30)"}, {"pn": "FT20A", "sn": "N/A", "name": "MULTI SYSTEM POWER PACK (PUMP AIR HYDRAULIC)"}, {"pn": "98S31405000002", "sn": "143", "name": "M.F.C. PHOBOS CDROOM"}, {"pn": "17TES0060", "sn": "891870", "name": "RAU RUGGEDIZED-CICC/2"}, {"pn": "PWC34910-800", "sn": "N/A", "name": "GUIDE TUBE"}, {"pn": "98S71003010000", "sn": "N/A", "name": "GAUGE GO NO GO"}, {"pn": "98S79305001000", "sn": "1812417", "name": "REINFORCED CROWSOOP KEY"}, {"pn": "PWC38077", "sn": "7365007481", "name": "PULLER-ALTERNTR OIL"}, {"pn": "PWC34910-802", "sn": "N/A", "name": "ASSY TUBE BOROSCOPE"}, {"pn": "PWC34910-800", "sn": "N/A", "name": "GUIDE TUBE"}, {"pn": "PWC71367", "sn": "N/A", "name": "DRIFT SEAL CARRIER"}, {"pn": "PWC38382", "sn": "KELL-STROM", "name": "DRIFT HYD PUMP OIL"}, {"pn": "PWC37433", "sn": "ALB122", "name": "BASE OIL SEAL"}, {"pn": "17-3XSP", "sn": "N/A", "name": "PISTOLA NEUMATICA"}, {"pn": "TN01", "sn": "TN01", "name": "TALADRO ⅜ NEUMATICÓ"}, {"pn": "TN02", "sn": "TN02", "name": "TALADRO ⅜ NEUMATICÓ"}, {"pn": "15254-02", "sn": "830344", "name": "TALADRO  NEUMATICÓ DE 90"}, {"pn": "17-FF-03", "sn": "IA01", "name": "TALADRO  NEUMATICÓ DE 90"}, {"pn": "3M", "sn": "N/A", "name": "MARCADO DE IMPACTO ALFA NUMERICO"}, {"pn": "J4961", "sn": "N/A", "name": "LLAVES BRISTOLE  (10EA)"}, {"pn": "2529-001", "sn": "1907", "name": "MULI SYSTEM PULLER UNIT HP-20"}, {"pn": "2164544", "sn": "IA-R01", "name": "RIV NUT PULLER KIT"}, {"pn": "AT192A", "sn": "IA-C01", "name": "CALADORA NEUMATICA"}, {"pn": "4986-1", "sn": "IA-H01", "name": "LLAVES ALLEN (10EA)"}, {"pn": "4986-2", "sn": "IA-H02", "name": "LLAVES ALLEN (5EA)"}, {"pn": "4988M", "sn": "IA-H03", "name": "LLAVES ALLEN (8EA)"}, {"pn": "TUBE BENDER", "sn": "IA-D01 /  IA-D02", "name": "DOBLADORA DE TUBO  DE 3/8 (2EA)"}, {"pn": "2558150", "sn": "IA-DM01", "name": "DOBLADORA DE TUBO  DE 1/2"}, {"pn": "TUBE BENDER", "sn": "IA-DC01 / IA-DC02", "name": "DOBLADORA DE TUBO  DE 1/4 (2EA)"}, {"pn": "ST-6615", "sn": "IA-RNP01", "name": "REMACHADORA NEUMATICA POP"}, {"pn": "N/A", "sn": "AIMA-01 -- A/B/C/D/E/F/G", "name": "ACCESORIOS DE MARTILLO NEUMATICO"}, {"pn": "2464544", "sn": "IA-R01", "name": "RIV NUT PULLER KIT"}, {"pn": "AT192A", "sn": "IA-C01", "name": "CALADORA NEUMATICA"}, {"pn": "DBA126B", "sn": "N/A", "name": "DRILL BIT SET (26 PCS)"}, {"pn": "N/A", "sn": "N/A", "name": "ACOPLES DE NITROGENO (3EA)  Y OXIGENO (3EA)"}, {"pn": "N/A", "sn": "N/A", "name": "KIT DE TARRAJAS Y MACGUELOS UBERMAN (COMPLETO)"}, {"pn": "TUBE BENDER", "sn": "IA-D01 /  IA-D02", "name": "DOBLADORA DE TUBO  DE 3/8 (2EA)"}, {"pn": "2558150", "sn": "IA-DM01", "name": "DOBLADORA DE TUBO  DE 1/2"}, {"pn": "TUBE BENDER", "sn": "IA-DC01 / IA-DC02", "name": "DOBLADORA DE TUBO  DE 1/4 (2EA)"}, {"pn": "ST-6615", "sn": "IA-RNP01", "name": "REMACHADORA NEUMATICA POP"}, {"pn": "PAT19-360", "sn": "N/A", "name": "AVELLANADOR"}, {"pn": "6268", "sn": "N/A", "name": "JUEGO DE RIMAS GRADUABLES CAJA AZUL"}, {"pn": "46-200", "sn": "N/A", "name": "REAMERS ALFABETICAS (60EA)"}, {"pn": "46-100", "sn": "N/A", "name": "REAMERS PULGADAS (29EA)"}, {"pn": "46-300", "sn": "N/A", "name": "REAMERS PULGADAS (27EA)"}, {"pn": "23614", "sn": "N/A", "name": "JUEGO DE MACHUELOS Y TARRAJAS (34EA)"}, {"pn": "IA-CT01", "sn": "IA-CT01", "name": "CORTADORA Y EMBOQUILLADORA DE TUBO (10PCS)"}, {"pn": "N/A", "sn": "N/A", "name": "GUIAS DE BROCAS (14PCS)"}, {"pn": "TP4263K", "sn": "53-3456", "name": "STAMPILLADOR (9PCS)"}, {"pn": "X00174B5N5", "sn": "N/A", "name": "GREASE GUN KIT (11PCS)"}, {"pn": "IA-GGK01", "sn": "N/A", "name": "GREASE GUN KIT (9PCS)"}, {"pn": "N/A", "sn": "N/A", "name": "PUNTAS GRASERAS (17EA)"}, {"pn": "BAT-VLHK-102", "sn": "N/A", "name": "JO BOLT HAND INSTALLATION KIT (13EA)"}, {"pn": "J4252", "sn": "804520016", "name": "SET PULLER 2/3 JAW"}, {"pn": "N/A", "sn": "N/A", "name": "RADIUS GAUGE SET (20EA)"}, {"pn": "8-150MM", "sn": "N/A", "name": "TELESCOPING GAGES (6PCS)"}, {"pn": "04-135", "sn": "2137", "name": "RECOGEDORA"}, {"pn": "04-136", "sn": "2137", "name": "EXPANDIAORA"}, {"pn": "37042", "sn": "N/A", "name": "REAMERS  GRADUALES (10EA)"}, {"pn": "N/A", "sn": "PC-8-1", "name": "PRENSA 8 INCH"}, {"pn": "N/A", "sn": "N/A", "name": "CLECOS"}, {"pn": "N/A", "sn": "PC-6-1/PC-6-2/PC-6-3", "name": "PRENSA 6 INCH (3EA)"}, {"pn": "N/A", "sn": "PC-5-1", "name": "PRENSA 5 INCH (1EA)"}, {"pn": "N/A", "sn": "PC-3-1/PC-3-2/PC-3-3/PC-3-4/PC-3-5", "name": "PRENSA 3 INCH (5EA)"}, {"pn": "N/A", "sn": "CG-1/CG-2/CG-3", "name": "CICLANES GRANDES (3EA)"}, {"pn": "N/A", "sn": "CM-1/CM-2", "name": "CICLANES MEDIANOS (2EA)"}, {"pn": "N/A", "sn": "CP-1", "name": "CICLANES PEQUEÑOS (1EA)"}, {"pn": "84-398", "sn": "PP-1/PP-2/PP-3/PP-4/PP-5", "name": "PINZA DE SEGURIDAD BOCA DE PATO (5EA)"}, {"pn": "10R", "sn": "PS-2/PS-3", "name": "PINZAS DE SEGURIDAD GRANDES (2EA)"}, {"pn": "84-370", "sn": "PSM-1/PSM-2/", "name": "PINZAS DE SEGURIDAD MEDINAS (2EA)"}, {"pn": "84-367-1", "sn": "PSP-1/PSP-3", "name": "PINZAS DE SEGURIDAD PEQUEÑAS (2EA)"}, {"pn": "RFA-4005-020", "sn": "N/A", "name": "CRIMP TOOL (12PCS)"}, {"pn": "MS310614S-5P", "sn": "1443", "name": "CONNECTOR (PARA BASCULA)"}, {"pn": "620307", "sn": "N/A", "name": "DIE SET"}, {"pn": "M22520/5-37", "sn": "N/A", "name": "DIE SET"}, {"pn": "M22520/5-35", "sn": "N/A", "name": "DIE SET"}, {"pn": "M22520/5-61", "sn": "N/A", "name": "DIE SET"}, {"pn": "M22520/5-05", "sn": "N/A", "name": "DIE SET"}, {"pn": "N/A", "sn": "IA-RP01/IA-RP02/IA-RP03/IA-RP04/RP05", "name": "REMACHADORA POP (4EA)"}, {"pn": "MS90387-2", "sn": "IA-TB01/IA-TB02/IA-TB03", "name": "TENSIONADOR DE BRIAS (3EA)"}, {"pn": "N/A", "sn": "IA-SB01", "name": "SACA BOCADOS"}, {"pn": "Y587", "sn": "N/A", "name": "DIE SET"}, {"pn": "Y588", "sn": "N/A", "name": "DIE SET"}, {"pn": "M81969/1-01", "sn": "N/A", "name": "INSTALLING REMOVAL TOOL (GREEN AND WHITE) 18EA"}, {"pn": "DRK110", "sn": "N/A", "name": "REMOVAL TOOL"}, {"pn": "M81969/30-08", "sn": "DRK508B", "name": "REMOVAL TOOL"}, {"pn": "BT-SJ-468", "sn": "N/A", "name": "SOFT JAW PLIER"}, {"pn": "M81969/19-02", "sn": "DRK12B", "name": "REMOVAL TOOL"}, {"pn": "MS22520/7-02", "sn": "N/A", "name": "POSITIONER"}, {"pn": "MS22520/7-07", "sn": "N/A", "name": "POSITIONER"}, {"pn": "MS22520/7-01", "sn": "N/A", "name": "POSITIONER"}, {"pn": "M24308/10-1", "sn": "N/A", "name": "POSITIONER"}, {"pn": "M22520/5-01", "sn": "N/A", "name": "CRIMP TOOL HX4"}, {"pn": "A101493-ND", "sn": "34212", "name": "CRIMP TOOL"}, {"pn": "GMT201", "sn": "N/A", "name": "CRIMP TOOL"}, {"pn": "GMT1005", "sn": "N/A", "name": "CRIMP TOOL"}, {"pn": "RANGER520", "sn": "N/A", "name": "MEDIDOR DE DISTANCIA ULTRASONICO"}, {"pn": "YAC3", "sn": "N/A", "name": "COAX CRIMP TOOL"}, {"pn": "N/A", "sn": "N/A", "name": "PELA CABLE MARCA IDEAL MANGO AZUL"}, {"pn": "N/A", "sn": "N/A", "name": "CRIMPING TOOL UNISON"}, {"pn": "84-223", "sn": "427", "name": "PELA CABLESCRIMPIADORA NO AERONAUTICA"}, {"pn": "N/A", "sn": "IA-CDR01", "name": "CORTADORA DE REMACHES"}, {"pn": "N/A", "sn": "EFY-01", "name": "PUSH POSITIONER"}, {"pn": "12-00684", "sn": "30-16670", "name": "LLAVE ABRAZADERA"}, {"pn": "HT-504", "sn": "N/A", "name": "TERMINALS CRIMPING TOOL"}, {"pn": "DRK145", "sn": "N/A", "name": "REMOVAL TOOL"}, {"pn": "M819698-02", "sn": "DRK95", "name": "REMOVAL TOOL"}, {"pn": "BT-SJ-468-1", "sn": "N/A", "name": "REPLACEMENT JAW INSERT"}, {"pn": "N/A", "sn": "IA-VP01/IA-VP02", "name": "VIBRA PENCIL (2EA)"}, {"pn": "N/A", "sn": "IA-CT01/IA-CT02/IA-CT03", "name": "CAUTIN (3EA)"}, {"pn": "CT-450", "sn": "313590653", "name": "TOOL GAP GAUGE"}, {"pn": "MS6310", "sn": "IA-E01", "name": "EXPLOSIMETRO"}, {"pn": "H782", "sn": "US7467451B", "name": "BOQUILLA CHERRY MAX RECTA"}, {"pn": "H753A-456", "sn": "1-1437", "name": "BOQUILLA CHERRY MAX DE 90°"}, {"pn": "H701B-456", "sn": "12-03083", "name": "DADOS DE CHERRY MAX"}, {"pn": "H701B-456", "sn": "N/A", "name": "DADOS DE CHERRY MAX"}, {"pn": "HD800-8MB", "sn": "N/A", "name": "DADOS DE CHERRY MAX"}, {"pn": "HD800-6MB", "sn": "N/A", "name": "DADOS DE CHERRY MAX"}, {"pn": "FC-2000", "sn": "N/A", "name": "CORTADORA DE FILTROS"}, {"pn": "20625", "sn": "N/A", "name": "ROUND BEAD KIT 3/8 (2PCS)"}, {"pn": "K09-2GL", "sn": "5002628.3", "name": "CRIMPING TOOL GRANDE"}, {"pn": "360B", "sn": "N/A", "name": "PINZA PARA SNAP RING (12EA)"}, {"pn": "3000-2/30", "sn": "IA-MT01", "name": "KIT MOTOR TOOL"}, {"pn": "223350", "sn": "2006", "name": "BLOWER MAKITA"}, {"pn": "CP240", "sn": "IA-PE01", "name": "POLICHADORA Y ENCERADORA ELECTRICA"}, {"pn": "4151-L", "sn": "IA-01/IA-02/IA-03/IA-04", "name": "ORBITAL (4EA)"}, {"pn": "R-201", "sn": "IA-PP01", "name": "PISTOLA DE PINTURA"}, {"pn": "PS-9B", "sn": "IA-A01", "name": "AEROGRAFO (5PCS)"}, {"pn": "N/A", "sn": "IA-P01", "name": "POLICHADORA Y ENCERADORA NEUMATICA"}, {"pn": "N/A", "sn": "IA-C01", "name": "CALADORA"}, {"pn": "N/A", "sn": "IA-1/IA-2/IA-3/IA-4/IA-5/IA-6", "name": "TRANSPORTADOR DE ORIFICIOS (5EA)"}, {"pn": "RDAP7", "sn": "IA-PT01", "name": "PETROLIZADORA RODAC"}, {"pn": "N/A", "sn": "N/A", "name": "RODILLOS (3 EA)"}, {"pn": "4662896", "sn": "IA-AS01", "name": "KIT ASPIRADORA PARA PULIDORA"}, {"pn": "N/A", "sn": "IA-01/ IA-02/ IA-03/ IA-04", "name": "PISTOLA DE SILICONA (4EA)"}, {"pn": "1162", "sn": "IA-01/IA-02", "name": "PISTOLA GRASERA NEUMATICA (2EA)"}, {"pn": "N/A", "sn": "IA-S01/ IA-S02/ IA-S03/ IA-S04/ IA-S05", "name": "SEÑALIZADORES (4EA)"}, {"pn": "N/A", "sn": "5/8- 9/16- 1/2- 7/16- 3/8- 5/16", "name": "JUEGO DE LLAVES CRAFTSMAN PULGADAS  (6 EA)"}, {"pn": "N/A", "sn": "17MM- 15MM- 14MM- 13MM- 12MM- 10MM", "name": "JUEGO DE LLAVES CRAFTSMAN MILIMETRICAS  (6 EA)"}, {"pn": "N/A", "sn": "5/32- 3/16- 13/64- 1/4- 15/64- 9/32- 5/16- 3/8- 7/16", "name": "JUEGO DE LLAVES CRAFTSMAN DE IGNICCION (9EA)"}, {"pn": "N/A", "sn": "9/16- 1/2- 7/16- 3/8- 11/32- 9/32- 1/4- 7/32- 7/32", "name": "COPAS DE PULGADAS DE CRAFTSMAN (9EA)"}, {"pn": "N/A", "sn": "4MM- 5MM- 6MM- 7MM- 8MM- 9MM- 10MM- 11MM- 12MM- 13MM- 14MM", "name": "COPAS MILIMETRICAS DE CRAFTSMAN CUADRANTE DE 1/4 (11EA)"}, {"pn": "N/A", "sn": "9/16- 1/2- 7/16- 11/32- 5/16- 9/32- 1/4- 3/16- 3/16", "name": "COPAS DE PULGADA DE CRAFTSMAN CUADRANTE DE 1/4 (9EA)"}, {"pn": "N/A", "sn": "14MM- 13MM- 12MM- 11MM- 10MM- 9MM- 8MM- 7MM- 6MM- 5.5MM- 5MM- 4MM", "name": "COPA CORTA CUADRANTE DE 1/4 MILIMETRICA (12EA)"}, {"pn": "N/A", "sn": "5/32- 3/16- 7/32- 1/4- 9/32- 5/16- 11/32- 3/8- 7/16- 1/2- 9/16", "name": "COPA CORTA CUADRANTE DE 1/4 PULGADAS (11EA)"}, {"pn": "N/A", "sn": "3/16- 7/32- 1/4- 9/32- 5/16- 11/32- 3/8- 7/16- 1/2- 9/16", "name": "COPA CORTA CUADRANTE DE 1/4 PULGADAS 12 PUNTAS (10EA)"}, {"pn": "N/A", "sn": "3/16- 1/4- 9/32- 11/32- 3/8- 7/16", "name": "EXTENCIONES DE 1/4 DE PULGADAS (6EA)"}, {"pn": "N/A", "sn": "11MM- 10MM- 8MM- 6MM- 5MM", "name": "EXTENCIONES DE 1/4 MILIMETRICAS (5EA)"}, {"pn": "44808", "sn": "N/A", "name": "RACHE MEDIANO DE 1/4"}, {"pn": "44807", "sn": "N/A", "name": "RACHE PEQUEÑO DE 1/4"}, {"pn": "98S32405000000", "sn": "ECA01", "name": "LOW PRESS BRAKE"}, {"pn": "ATRV04", "sn": "11/2017", "name": "TAPON PRUEBA EXTINTOR DE MOTOR"}, {"pn": "98S57003013041", "sn": "103969-03", "name": "OUTER FLAP CHECKING JIG"}, {"pn": "98S57003013040", "sn": "103969-03", "name": "INNER FLAP CHECKING JIG"}, {"pn": "98S27002553001", "sn": "SRM-216-00081", "name": "SPOILER JACK SAFETY COLLAR"}, {"pn": "98S27002553001", "sn": "103975-11", "name": "SPOILER JACK SAFETY COLLAR"}, {"pn": "98S27008009006", "sn": "103594-01", "name": "LH AILERON CHECKING JIG"}, {"pn": "98S27008009007", "sn": "103595-01", "name": "RH AILERON CHECKING JIG"}, {"pn": "98S57003013044", "sn": "105", "name": "LH AILERON RIB JIG"}, {"pn": "98S57003013045", "sn": "107", "name": "RH AILERON RIB JIG"}, {"pn": "98S28000003000", "sn": "01-215-00273", "name": "RFL/DFL OPEN TOOL"}, {"pn": "DM-820", "sn": "062142401/IAMA907", "name": "MULTIMETER"}, {"pn": "DM-820", "sn": "IA0904/062142466", "name": "MULTIMETER"}, {"pn": "UL-1", "sn": "11011352", "name": "PYROBON COMPOSITE REPAIR SYS."}, {"pn": "0-1", "sn": "1011IA", "name": "MICROMETER"}, {"pn": "98S27005002103", "sn": "237", "name": "SYNCHRO READER"}, {"pn": "T5-2002-401-00", "sn": "74330", "name": "CABLE TENSIOMETER"}, {"pn": "6060A", "sn": "1208078908", "name": "TORQUÍMETER 1/4 MDE"}, {"pn": "101-00184A0A", "sn": "3135", "name": "PITOT STATIC TEST SET"}, {"pn": "PWC45200", "sn": "T15-06-2186", "name": "MASTER TORQUE TOOL KIT"}, {"pn": "HC-1783", "sn": "T40226", "name": "GAUGE 0-3000 PSI"}, {"pn": "101-00901", "sn": "2148", "name": "DIGITAL TURBINE TEMP"}, {"pn": "6066N53", "sn": "160768651", "name": "THERMOHIGROMETER"}, {"pn": "6014C", "sn": "DHA54419", "name": "TORQUIMETER 1/2"}, {"pn": "0-150MM TO 0.001MM    /  080935229", "sn": "IADM001", "name": "DEPTH GAUGE"}, {"pn": "UT513", "sn": "1090450861", "name": "MEGGER"}, {"pn": "M2000-3-10KP", "sn": "012-8467", "name": "AIRCRAFT PLATFORM SCALE SYSTEM"}, {"pn": "920-4-15CS", "sn": "1608200071", "name": "TOP OF JACK LOAD CELL AIRCRAFT SCALE SYSTEM"}, {"pn": "TTH-002", "sn": "11594", "name": "DIGITAL TERMOHIGROMETER"}, {"pn": "TTH-002", "sn": "7719", "name": "DIGITAL TERMOHIGROMETER"}, {"pn": "RBOX-408", "sn": "I184848", "name": "RESISTANCE DECADE BOX"}, {"pn": "123020-001", "sn": "6012", "name": "CHARGER ANALYZER"}, {"pn": "380560", "sn": "H2015821", "name": "MILIOHM METER"}, {"pn": "0-160", "sn": "EF1402", "name": "PRESSURE GAUGE"}, {"pn": "0-160", "sn": "EF1401", "name": "PRESSURE GAUGE"}, {"pn": "7010", "sn": "70101509027", "name": "CALIBRATION UNIT NIST STDWS & FG"}, {"pn": "TI-007", "sn": "4600", "name": "ULTRASONIC WALL THICKNESS GAUGE"}, {"pn": "2014699/281QN", "sn": "1211LLF", "name": "DIAL INDICATOR"}, {"pn": "19030675", "sn": "IAMA027", "name": "GAUGE 0-15 PSI"}, {"pn": "9891064001", "sn": "1326-064-087A", "name": "CALIBRATOR VCM-100"}, {"pn": "AISI316SS", "sn": "GS-A3", "name": "GAUGE"}, {"pn": "CGA580", "sn": "EF1234A-B", "name": "REGULATOR PRESSURE"}, {"pn": "9891601102", "sn": "2412-601102-0285D", "name": "MINIMASTER CHARGER SERIES II JFM"}, {"pn": "9899603001", "sn": "1324-603001-050A", "name": "SUPER MASTER CHARGER"}, {"pn": "UT620B", "sn": "C180851704", "name": "DIGITAL MICRO OHM METER"}, {"pn": "101-01170", "sn": "244", "name": "DIGITAL PITOT STATIC TEST SET CUST DPS350"}, {"pn": "287", "sn": "22740006", "name": "DIGITAL MULTIMETER"}, {"pn": "7210", "sn": "003194", "name": "DEPTH GAUGE"}, {"pn": "CD-6 CX-B", "sn": "14904832", "name": "DIGITAL CALIPER"}, {"pn": "72-422 (IFR6000)", "sn": "1000684351", "name": "IFR 6000"}, {"pn": "19350", "sn": "193501406010", "name": "WRIST STRAP TESTER"}, {"pn": "SCZ-106", "sn": "0618-112", "name": "MASTER SIGHT COMPASS"}, {"pn": "TTH-002", "sn": "7721", "name": "THERMOHIGROMETER"}, {"pn": "TCS-R2", "sn": "4606", "name": "WEIGTHING BALANCE"}, {"pn": "CD-6ASX-B", "sn": "16904852", "name": "DIGITAL CALIPER"}, {"pn": "ALT-8000", "sn": "1000685499", "name": "ALT-8000 RADIO ALTIMETRO  FLIGHT  TEST SET"}, {"pn": "102039-00", "sn": "IP57605", "name": "VACUUM GAUGE"}, {"pn": "HOUSTON MAX 7T", "sn": "NT220516", "name": "DIGITAL BALANCE"}, {"pn": "BT40603", "sn": "5156", "name": "ELT TESTER"}, {"pn": "LP7916", "sn": "IADM-01", "name": "PUSH PULL GAUGE"}, {"pn": "LP7916", "sn": "IADM-02", "name": "PUSH PULL GAUGE"}, {"pn": "TI-25S", "sn": "1400", "name": "ULTRASONIC WALL THICKNESS GAUGE"}, {"pn": "YF-509", "sn": "140102275", "name": "DIGITAL INSULATION TESTER"}, {"pn": "TTH-002", "sn": "8917", "name": "THERMOHIGROMETER"}, {"pn": "CTH-609", "sn": "JA-TH-001", "name": "THERMOHIGROMETER"}, {"pn": "UT208A", "sn": "H150553518", "name": "CURRENT CLAMP"}, {"pn": "AVX-10K", "sn": "1000000588", "name": "AVX-10K"}, {"pn": "T60-1001-C8-1A", "sn": "30318", "name": "TENSIOMETER"}, {"pn": "0-4000PSI", "sn": "591-01", "name": "GAUGE PRESSURE"}, {"pn": "0-400PSI", "sn": "591-02", "name": "GAUGE PRESSURE"}, {"pn": "901-13590-3", "sn": "2562", "name": "VIBREX 2000 BALANCER ANALYZER"}, {"pn": "6062C", "sn": "DUA05324", "name": "TORQUIMETER"}, {"pn": "6062C", "sn": "DUE27786", "name": "TORQUIMETER"}, {"pn": "6060A", "sn": "1113046426", "name": "TORQUIMETER"}, {"pn": "6016C", "sn": "DUH54753", "name": "TORQUIMETER"}, {"pn": "QD1R50", "sn": "0507642184", "name": "TORQUIMETER"}, {"pn": "BU-2581-AQ", "sn": "IAMA-52501-1", "name": "PRESSURE GAUGE"}, {"pn": "PSP-405", "sn": "GER141850", "name": "PROGRAMMABLE POWER SUPPLY"}, {"pn": "FENIX", "sn": "YS220114", "name": "DIGITAL BALANCE"}, {"pn": "BU-2581-AQ", "sn": "IAMA-52501-3", "name": "PRESSURE GAUGE"}, {"pn": "24320", "sn": "EF1004", "name": "TORQUIMETER"}, {"pn": "BU-2581-AQ", "sn": "IAMA-52501-2", "name": "PRESSURE GAUGE"}, {"pn": "BU-2581-AM", "sn": "IAMA-54625-1", "name": "PRESSURE GAUGE"}, {"pn": "BU-2581-AQ", "sn": "IAMA-52501", "name": "PRESSURE GAUGE"}, {"pn": "0-100", "sn": "Z3127", "name": "PRESSURE GAUGE 0-100"}, {"pn": "BU-2581-AM", "sn": "IAMA-54625", "name": "PRESSURE GAUGE"}, {"pn": "1587", "sn": "47650121", "name": "MULTIMETER FLUKE"}, {"pn": "25-109-SW-02L-3000", "sn": "IAMA023", "name": "GAUGE"}, {"pn": "7445", "sn": "F1006190-7", "name": "TORQUIMETER"}, {"pn": "FLUKE115", "sn": "42180530WS", "name": "MULTIMETER FLUKE"}, {"pn": "98S12005001000", "sn": "109707-06", "name": "SET FOR REPLENESHING OF NITROGENT"}, {"pn": "MF-50", "sn": "6025", "name": "DINAMOMETER"}, {"pn": "6066N53", "sn": "181395223", "name": "TERMOHIGOMETER"}, {"pn": "6060A", "sn": "819113458", "name": "TORQUIMETER"}, {"pn": "QD2FR75", "sn": "107323373", "name": "TORQUIMETER"}, {"pn": "ZTA-550", "sn": "443820", "name": "PUSH PULL GAUGE"}, {"pn": "G-180", "sn": "IAMA-030", "name": "PRESSURE GAUGE"}, {"pn": "G-180", "sn": "IAMA-031", "name": "PRESSURE GAUGE"}, {"pn": "FLUKE115", "sn": "42180417WS", "name": "MULTIMETER DIGITAL"}, {"pn": "FLUKE115", "sn": "42120504WS", "name": "MULTIMETER DIGITAL"}, {"pn": "QD1R200", "sn": "508302862", "name": "TORQUIMETER"}, {"pn": "40200TW381", "sn": "123908824", "name": "TORQUE WRENCH 40-200IN-LB 3/8"}, {"pn": "DMC274", "sn": "N/A", "name": "CRIMP TOOL AND POSITIONERS (DANIELS PEQUEÑA)"}, {"pn": "DT03732-23", "sn": "119364SN2", "name": "HARSH ENVIRONMENT SMA TERMINATION KIT"}, {"pn": "901-13590-3", "sn": "2562", "name": "VIBREX 2000-BALANCER ANALYZER KIT"}, {"pn": "N/A", "sn": "1-5/16   //   2-1/4 (7EA)", "name": "COPAS 12 PUNTAS MARCAS VARIADAS CUADRANTE 3/4 (8EA)"}, {"pn": "98S07008010000", "sn": "SMP71", "name": "FWD FUSELAGE JACK ADAPTER"}, {"pn": "98S57105020200", "sn": "15/03", "name": "BOLT GUIDE TOOL"}, {"pn": "DYMOLABELMANAGER160E", "sn": "N/A", "name": "PORTABLE LABEL MAKER"}, {"pn": "OPTN", "sn": "23055204", "name": "OPTICAL NETWORK TESTER"}, {"pn": "ART0020711", "sn": "58555-USLB2", "name": "OMNIDRIVE USB2 LF"}, {"pn": "ART0020711", "sn": "57571-USBL2", "name": "OMNIDRIVE USB2 LF"}, {"pn": "KPM-35", "sn": "N/A", "name": "OPTICAL POWER METER"}, {"pn": "KLS-35", "sn": "N/A", "name": "OPTICAL LIGHT SOURCE"}, {"pn": "98S57105027000", "sn": "113", "name": "INJECTION JACKING PT"}, {"pn": "00624", "sn": "A07/13", "name": "COUPLING HALF"}, {"pn": "N/A", "sn": "N/A", "name": "PC PORTATIL"}, {"pn": "N/A", "sn": "N/A", "name": "DOLE PILATUS"}, {"pn": "N/A", "sn": "N/A", "name": "SET DE BUTEROLAS, BOTADORES Y SINCELES (28 PCS)"}, {"pn": "98S57605002116", "sn": "22272902", "name": "SUPPORT ANGLE ASSY"}, {"pn": "98S28005002000", "sn": "037/RIMA-18911", "name": "ADAPTER FCU"}, {"pn": "PWC56517", "sn": "N/A/RIMA/17027", "name": "DRIFT OIL SEAL"}, {"pn": "PWC56036", "sn": "N/A/RIMA/17027", "name": "DRIFT SEAL PLAIN"}, {"pn": "PWC38380", "sn": "N/A/RIMA/17027", "name": "DRIFTMOIL SEAL"}, {"pn": "PWC37077", "sn": "ECA03/22/RIMA-26742", "name": "ADAPTER PULLING"}, {"pn": "ATR42-723", "sn": "8678/IA", "name": "AIR DATA ACCESSORIES KIT"}, {"pn": "N/A", "sn": "N/A/RIMA/17027", "name": "MANILLAS ANTISTATICS (10EA)"}, {"pn": "N/A", "sn": "N/V   13/16   1   1-1/8   1-1/16   600   15/16   3/4   1-1/8", "name": "SET LLAVES C90-KING (9EA)"}, {"pn": "N/A", "sn": "N/A", "name": "ADAPTER CABIN ALTITUDE"}, {"pn": "GR000110", "sn": "86271698-440/RIMA/17742", "name": "SUPPORT COLLAR, SMALL BEARING"}, {"pn": "GR000111", "sn": "86271698-450/RIMA/17742", "name": "SUPPORT COLLAR, LARGE BEARING"}, {"pn": "GR000112", "sn": "86311252-460", "name": "PROFILE GAUGE"}, {"pn": "A0269298", "sn": "86364017-610", "name": "BALANCING ADAPTER"}, {"pn": "A0269297", "sn": "86364017-600", "name": "BALANCING ADAPTER"}, {"pn": "950-317", "sn": "12120206", "name": "DIGITAL PROTACTOR"}, {"pn": "ABS P/N - 5012609", "sn": "N/A", "name": "WEAR BRAKE TOOL"}, {"pn": "N/A", "sn": "N/A", "name": "HERRAMIENTA PARA LAS BOQUILLAS"}, {"pn": "024399-000", "sn": "7365648809/RIMA-20493", "name": "ADAPTER VENT VALVE"}, {"pn": "T400215-2", "sn": "N/A", "name": "GO NO GO GAUGE"}, {"pn": "IA-98S51005000200", "sn": "N/A", "name": "TAP TEST TOOL (2EA)"}, {"pn": "IA-98S71005001200", "sn": "N/A", "name": "KEY SEPARATE WRENCH"}, {"pn": "IA-98S3200000007000", "sn": "N/A", "name": "LLAVE HELICE"}, {"pn": "GFA00045A000", "sn": "N/A", "name": "ANTI-RUTTLE NUT WREN"}, {"pn": "GFA00046A000", "sn": "N/A", "name": "ANTI-RUTTLE NUT WREN"}, {"pn": "N/A", "sn": "N/A", "name": "COPA PARA AJUSTE DE FUEL HEATER"}, {"pn": "98S27003001000", "sn": "SRM-216-00145", "name": "FLAP CONTROL HNDL SAFETY CLAMP"}, {"pn": "110111-15", "sn": "2243", "name": "OXIGEN CPLG QUICK DISCONNECT"}, {"pn": "98S26205001000", "sn": "DCM0007", "name": "HEAD ADAPTER - EXTIN"}, {"pn": "PWC37771", "sn": "N/A", "name": "TUBE"}, {"pn": "3111951-01", "sn": "105817", "name": "COVER PROPELLER BRAKE (2EA)"}, {"pn": "AM20761", "sn": "86364018-50", "name": "TIRE REMOVAL RINGS"}, {"pn": "GS21994-1", "sn": "N/A", "name": "SPINNER REMOVAL TOOL SET (2EA) INDAER"}, {"pn": "N/A", "sn": "N/A", "name": "BANCO DE PRUEBA PARA SWITCH BAROMETRICO DE KING"}, {"pn": "IA-T-0171012-00", "sn": "N/A", "name": "BUJES PROTECTORES DE ROSCA (BALAS - 5EA)"}, {"pn": "WELDER", "sn": "EF5702", "name": "MINIWELD MODEL 7  AIRLESS PLASTIC WELDER"}, {"pn": "IA-GS23444-1", "sn": "N/A", "name": "TRANSFER TUBE SEAL COMPRESS"}, {"pn": "IA-GS23413-1", "sn": "N/A", "name": "SEAL COMPRESSOR"}, {"pn": "IA-GS23445-1", "sn": "N/A", "name": "RING KIT"}, {"pn": "VX-98S76000003000", "sn": "N/A", "name": "HMU-PCU ENGINE"}, {"pn": "N/A", "sn": "N/A", "name": "MAGNETIC BLOCK / NLG FREE PLAY CHECK"}, {"pn": "IA-TK1738-5DFT", "sn": "N/A", "name": "SHUT OFF VALVE AND TEST HARNNES"}, {"pn": "5100S028", "sn": "2993216/RIMA-28904", "name": "HOSE"}, {"pn": "CPWA2540", "sn": "63", "name": "PROPELLER BRAKE CAP"}, {"pn": "N/A", "sn": "N/A", "name": "SOPORTE PARA BOQUILLAS"}, {"pn": "IA-T-0132010-00", "sn": "N/A", "name": "NLG WHEEL AXLE NUT ADAPTER (3EA)"}, {"pn": "IA-H46838", "sn": "N/A", "name": "MLG WHEEL AXLE NUT ADAPTER (3EA)"}, {"pn": "N/A", "sn": "N/A", "name": "TAPONES BOTELLAS EXTINTORAS (2EA)"}, {"pn": "IA-T-0126015-00", "sn": "N/A", "name": "ATRV04 (5PCS)"}, {"pn": "IA-T-012-6014-00", "sn": "N/A", "name": "ATRV02 (3PCS)"}, {"pn": "IA-PWC-54401", "sn": "N/A", "name": "COPA REMOCIÓN TERMOCOUPLES"}, {"pn": "N/A", "sn": "N/A", "name": "NIVEL ANALOGO"}, {"pn": "N/A", "sn": "N/A", "name": "MARCO DE SEGUETA"}, {"pn": "IA-T-0171032-00", "sn": "N/A", "name": "HERRAMIENTA PARA CAMBIO DE CAUCHO DE MONTANTES"}, {"pn": "IA-T-0136021-00", "sn": "N/A", "name": "BLANKING CAP (5EA)"}, {"pn": "98S36005003200", "sn": "N/A", "name": "BLANKING CAP"}, {"pn": "98S36005000200", "sn": "N/A", "name": "BLANKING CAP"}, {"pn": "GS23420-1", "sn": "DCM0005", "name": "BLADE SEAL COMPRESSOR"}, {"pn": "APS23420-1", "sn": "N/A", "name": "BLADE SEAL COMPRESSOR"}, {"pn": "N/A", "sn": "N/A", "name": "LLAVE EXPANSIVA STANLEY 15 INCH"}, {"pn": "N/A", "sn": "N/A", "name": "MARTILLO DE GOMA STANLEY"}, {"pn": "N/A", "sn": "N/A", "name": "LLAVE EXPANSIVA OLIMPLI 24 INCH"}, {"pn": "VX-98S07008010000", "sn": "N/A", "name": "FWD FUSELAGE JACK ADAPTER"}, {"pn": "SPWA30156", "sn": "N/A", "name": "TOOL KIT"}, {"pn": "VX-98S070030000001", "sn": "N/A", "name": "AFT WING FUSELAGE JACK ADAPTER"}, {"pn": "N/A", "sn": "N/A", "name": "CIZALLA"}, {"pn": "VX-98S27008231000", "sn": "N/A", "name": "PITCH UNCOUPING RESET TOOL"}, {"pn": "YQK-300", "sn": "N/A", "name": "HYDRAULIC PLIERS"}, {"pn": "N/A", "sn": "N/A", "name": "SET DE COPAS TEKTON CUADRANTE 3/4 (18EA)"}, {"pn": "N/A", "sn": "N/A", "name": "DRILL SUPORT"}, {"pn": "IA-98S28002515000", "sn": "N/A", "name": "FUEL PUMP INTALLATION TOOL"}, {"pn": "A0102081", "sn": "SA30056", "name": "MANDRIL BASE AND ASEMBLY"}, {"pn": "PWC38077", "sn": "N/A", "name": "PULLER"}, {"pn": "IA-T-0171049-00", "sn": "001", "name": "LINK ASSEMBLY TEST FIXTURE (TUBO TORQUE MOTOR)"}, {"pn": "IA-81045-135030-9", "sn": "HRV379-13", "name": "TAB DEFLECTION CHECKING JIG KING AIR"}, {"pn": "N/A", "sn": "N/A", "name": "HERRAMIENTA PARA LA EXTRACCIÓN DE HÉLICE"}, {"pn": "98S27002551000", "sn": "HRV241-7", "name": "COLLAR DE SEGURIDAD PARA GATO DE ALA ATR"}, {"pn": "IA-T-0179001-00", "sn": "N/A", "name": "REINFORCED CROWSOOP KEY"}, {"pn": "IA-EC1006", "sn": "001", "name": "EDDY CURRENT STANDART"}, {"pn": "S0003027200300", "sn": "N/A", "name": "TOOLS"}, {"pn": "N/A", "sn": "N/A", "name": "OUT FLOW VALVE"}, {"pn": "N/A", "sn": "N/A", "name": "ASPIRADORA NEUMATICA"}, {"pn": "N/A", "sn": "N/A", "name": "DECAMETRO"}, {"pn": "FLUKE113", "sn": "62861349MV", "name": "MULTIMETER DIGITAL"}, {"pn": "UR20311", "sn": "IAMA-060", "name": "GAUGE PRESSURE 0-140 PSI"}, {"pn": "53-RGK", "sn": "N/A", "name": "PISTOLA DE RIVETS Y ACCESORIOS DE DOLES (16 EA)"}, {"pn": "N/A", "sn": "PC-3-1/PC-3-2/PC-3-3/PC-3-4/PC-3-5", "name": "PRENSA 2 INCH"}, {"pn": "HERRAMIENTA PARA QUITAR REMACHES CIEGOS (BLIND RIVET REMOVAL TOOL), BUTEROLA 3/16, BUTEROLA 5/32, BUTEROLA 3/32, AVELLANADOR 3/8-1´DIAMETRO, ALLEN DRENAJE FUSELAJE, SPRING STOP (7EA)", "sn": "IA-01", "name": "CAJA NEGRA DE ESTRUCTURAS IA-01"}, {"pn": "MP170", "sn": "N/A", "name": "MOTOR TOOL"}, {"pn": "N/A", "sn": "N/A", "name": "RESISTENCIA (CALENTADOR)"}, {"pn": "N/A", "sn": "N/A", "name": "PISTOLA LEVELING GREEN"}, {"pn": "N/A", "sn": "IA-01/IA-02/IA-03/IA-04", "name": "JUEGO DE PUNTAS DE DESTORNILLADORA DE IMPACTO DE ACERO DE ALEACIÓN- ALLOY STEEL IMPACT SCREWDRIVER BITS SET (4EA)"}, {"pn": "98S71003000013", "sn": "23302212", "name": "HOISTING ASSY"}, {"pn": "PWC45280", "sn": "0721003", "name": "TOOL TRANSFER TUBE PULLER"}, {"pn": "TS-500", "sn": "TS01053", "name": "ULTRASONIC TEST SET"}, {"pn": "N/A", "sn": "N/A", "name": "JUEGO DE 6 LIMAS DE DIAMANTE (CLEMSON)"}, {"pn": "N/A", "sn": "N/A", "name": "JUEGO DE 10 LIMAS DE DIAMANTE (KEX)"}, {"pn": "N/A", "sn": "N/A", "name": "JUEGO DE 7 LIMAS DE DIAMANTE (BALAJI)"}, {"pn": "N/A", "sn": "N/A", "name": "JUEGO DE MACHUELOS Y TARRAJAS MARCA TRUPER (76PCS)"}, {"pn": "N/A", "sn": "N/A", "name": "SET DE DESTORNILLADORES MARCA STANLEY (6EA)"}, {"pn": "8PK-371D", "sn": "N/A", "name": "PELA CABLES MARCA PRO´SKIT"}, {"pn": "N/A", "sn": "N/A", "name": "CRIMP DE TERMINALES TELEFONICAS E INTERNET"}, {"pn": "45-123", "sn": "N/A", "name": "CORTA FRIO MARCA IDEAL"}, {"pn": "N/A", "sn": "N/A", "name": "PELA CABLES MARCA GREENLEE MANGO VERDE"}, {"pn": "GMT232", "sn": "M22520/37-01", "name": "CRIMP TOOL"}, {"pn": "N/A", "sn": "N/A", "name": "MAQUINA TERMICA SELLADORA DE BOLSA"}, {"pn": "7010", "sn": "70101509027", "name": "CALIBRATION UNIT"}, {"pn": "80935229", "sn": "IADM001", "name": "DEPTH MICROMETER"}, {"pn": "UT208A", "sn": "H150553518", "name": "PINZA AMPERIMETRICA"}, {"pn": "PWC45200", "sn": "T15-06-2186", "name": "TORQUIMETER"}, {"pn": "G-180", "sn": "IAMA-030", "name": "PRESSURE GAUGE"}, {"pn": "G-180", "sn": "IAMA-031", "name": "PRESSURE GAUGE"}, {"pn": "HAW-10BH+", "sn": "808041", "name": "WEIGTHING BALANCE MEGA"}, {"pn": "02-7822-0110", "sn": "8577130202", "name": "JACK TRIPOD 5T"}, {"pn": "98S27005011000", "sn": "24", "name": "RUDDER CHEKING JIG"}, {"pn": "98S57605001000", "sn": "103175-01", "name": "SPRING TAB AILERON CHECKING JIG LH"}, {"pn": "98S57605001000", "sn": "103176-01", "name": "SPRING TAB AILERON CHECKING JIG LH"}, {"pn": "24335", "sn": "EF0527", "name": "TORCOMETRO   10 - 150  FT - LB"}, {"pn": "101-01170", "sn": "244", "name": "DIGITAL PITOT STATIC TEST SET"}, {"pn": "CTH-609", "sn": "JA-TH-001", "name": "THERMOHIGROMETER"}, {"pn": "TTH-002", "sn": "11594", "name": "THERMOHIGROMETER"}, {"pn": "TTH-002", "sn": "8917", "name": "THERMOHIGROMETER"}, {"pn": "HC-1783", "sn": "T40226", "name": "PRESSURE GAUGE"}, {"pn": "TMHNA01-00-00", "sn": "1965325", "name": "NLG JACK ADAPTER"}, {"pn": "7210", "sn": "3194", "name": "Dial Depth Gauge Indicator Type 0-10mm Range 0.01mm Graduation"}, {"pn": "CD-6ASX-B", "sn": "16904852", "name": "DIGITAL CALIBRATOR"}, {"pn": "24335", "sn": "EF0532", "name": "TORCOMETRO   10 - 150  FT - LB"}, {"pn": "CGA580", "sn": "EF0057", "name": "NITROGEN  REGULATOR"}, {"pn": "CD-6-ASX-B", "sn": "14904832", "name": "DIGITAL CALIBRATOR"}, {"pn": "24335", "sn": "EF0538", "name": "TORCOMETRO   10 - 150  FT - LB"}, {"pn": "CGA580", "sn": "9762043", "name": "NITROGEN  REGULATOR"}, {"pn": "281QN", "sn": "1211LLF", "name": "DIAL INDICATOR"}, {"pn": "02-7802-0111", "sn": "8605130201", "name": "JACK TRIPOD 12T"}, {"pn": "02-7822-0110", "sn": "1634599812", "name": "JACK TRIPOD 5T"}, {"pn": "9899603001", "sn": "1324-603001-050A", "name": "SUPER MASTER CHARGER"}, {"pn": "24335", "sn": "EF0539", "name": "TORCOMETRO   10 - 150  FT - LB"}, {"pn": "TEC6FUA", "sn": "7927", "name": "TORCOMETRO TIPO RELOJ"}, {"pn": "7445", "sn": "F1006190-7", "name": "Hexagon Wrench"}, {"pn": "CGA580", "sn": "EF1258", "name": "NITROGEN  REGULATOR"}, {"pn": "0-200D", "sn": "EF0550", "name": "DIGITAL TIRE PRESSURE GAUGE"}, {"pn": "752MFRMH", "sn": "715074102", "name": "TORQUIMETER 05-75 FT-LB"}, {"pn": "1226L99", "sn": "192474661", "name": "THOMAS 4184 ABS pepel thermohygrometer"}, {"pn": "0-200D", "sn": "EF1223", "name": "DIGITAL TIRE PRESSURE GAUGE"}, {"pn": "FLUKE115", "sn": "42180417WS", "name": "MULTIMETER DIGITAL"}, {"pn": "M2000", "sn": "8467-12-01 00:00:00", "name": "DIGITAL WEIGTING SYSTEM"}, {"pn": "200951A", "sn": "SRM-218-00090", "name": "NLG NLG JACK ADAPTER"}, {"pn": "200951A", "sn": "SRM-218-00223", "name": "NLG NLG JACK ADAPTER"}, {"pn": "TMHCP13-00-00", "sn": "1908-04-19 00:00:00", "name": "HYDRAULIC JACK"}, {"pn": "123020-001", "sn": "6012", "name": "CHARGER ANALYZER CHRISTIE"}, {"pn": "9891064001", "sn": "1326-064-087A", "name": "CALIBRATOR VCM-100"}, {"pn": "ACX-100-1", "sn": "386GX", "name": "DIGITAL CABLE TENSION METER 5-100 LBS"}, {"pn": "0-200D", "sn": "EF1333", "name": "DIGITAL TIRE PRESSURE GAUGE"}, {"pn": "0-200D", "sn": "EF1338", "name": "DIGITAL TIRE PRESSURE GAUGE"}, {"pn": "0-4000 PSI", "sn": "591-02", "name": "GAUGE PRESSURE 0-4000 PSI"}, {"pn": "0-200D", "sn": "EF1337", "name": "DIGITAL TIRE PRESSURE GAUGE"}, {"pn": "FLUKE116", "sn": "62434025MV", "name": "MULTIMETER DIGITAL"}, {"pn": "TMHCP13-00-00", "sn": "1959036", "name": "HYDRAULIC JACK"}, {"pn": "TMHCP13-00-00", "sn": "1836604", "name": "HYDRAULIC JACK"}, {"pn": "J6064CX", "sn": "DWD03367", "name": "TORQUE WRENCH 40-200 LB/IN 3/8\""}, {"pn": "MF-50", "sn": "6025", "name": "DYNAMOMETER"}, {"pn": "DIBR-0105", "sn": "EF0029", "name": "DIGITAL INDICATOR"}, {"pn": "0-160", "sn": "EF1401", "name": "PRESSURE GAUGE 0 - 160 PSI"}, {"pn": "0-160", "sn": "EF1402", "name": "PRESSURE GAUGE 0 - 160 PSI"}, {"pn": "J6064CX", "sn": "DUK70737", "name": "TORQUE WRENCH 40-200 LB/IN 3/8\""}, {"pn": "ST-10C-2", "sn": "EF1404", "name": "TORQUEMETER 1/4  20 - 200  IN-LB"}, {"pn": "ST-10C-2", "sn": "EF1406", "name": "TORQUEMETER 1/4  20 - 200  IN-LB"}, {"pn": "102039-00", "sn": "IP57605", "name": "DIGITAL VACUOMETER"}, {"pn": "DCLA-0605", "sn": "DCLA0605C112303143M", "name": "ELECTRONIC DIGITAL VERNIER 0 - 6 IN"}, {"pn": "TMHCP13-00-00", "sn": "108976-04", "name": "HYDRAULIC JACK"}, {"pn": "J6064CX", "sn": "DWH26581", "name": "TORQUE WRENCH 40-200 LB/IN 3/8\""}, {"pn": "TMHCP13-00-00", "sn": "108976-02", "name": "HYDRAULIC JACK"}, {"pn": "40200TW38I", "sn": "123908824/IA", "name": "TORQUE WRENCH 40-200 IN-LB 3/8"}, {"pn": "02-7802-0111", "sn": "8563140902", "name": "JACK TRIPOD 12T"}, {"pn": "02-7802-0111", "sn": "1298419212", "name": "JACK TRIPOD 12T"}, {"pn": "FENIX", "sn": "YS220114", "name": "BALANZA DIGITAL"}, {"pn": "TCS-R2", "sn": "4606", "name": "WEIGTHING BALANCE"}, {"pn": "TMHCP13-00-00", "sn": "1959030", "name": "HYDRAULIC JACK"}, {"pn": "24340", "sn": "1021", "name": "TORQUIMETRO  FT- LB  25-250"}, {"pn": "98S12005001000", "sn": "109707-06", "name": "SET FOR REPLENESHING OF NITROGEN"}, {"pn": "TTH-002", "sn": "7721", "name": "THERMOHIGROMETER"}, {"pn": "6066N53", "sn": "160768651", "name": "THERMO HIGROMETER"}, {"pn": "19030675", "sn": "IAMA027", "name": "GAUGE 0-15 PSI"}, {"pn": "TTH-002", "sn": "7719", "name": "THERMOHIGROMETER"}, {"pn": "6066N53", "sn": "181395223", "name": "THERMO HIGROMETER"}, {"pn": "0-100", "sn": "Z3127", "name": "PRESSURE GAUGE 0 - 100 PSI"}, {"pn": "0-4000 PSI", "sn": "591-01", "name": "GAUGE PRESSURE 0-4000 PSI"}, {"pn": "TMHCP13-00-00", "sn": "1723622", "name": "HYDRAULIC JACK"}, {"pn": "J6064CX", "sn": "DWH26818", "name": "TORQUE WRENCH 40-200 LB/IN 3/8\""}, {"pn": "PSP-405", "sn": "GER141850", "name": "PROGRAMMABLE POWER SUPPLY"}, {"pn": "QD1R50", "sn": "507642184", "name": "TORQUEMETER  10 - 50  LB-IN  CTE 1/4"}, {"pn": "FLUKE113", "sn": "62861349MV", "name": "MULTIMETER DIGITAL"}, {"pn": "BT40603", "sn": "5156", "name": "ELT TESTER"}, {"pn": "1587", "sn": "47650121", "name": "MULTIMETER"}, {"pn": "ATR42-723", "sn": "8678/IA", "name": "AIR DATA ACCESSORIES KIT"}]};
+
+/* ======================= DATOS MAESTROS (Técnicos / Herramientas / HK) ======================= */
+/* Se cargan desde LocalStorage; si no existen aún, se inicializan con los datos de fábrica (DEFAULT_SEED). */
+const TECHS_KEY = 'toolcrib_techs_v1';
+const INVENTORY_KEY = 'toolcrib_inventory_v1';
+const ACS_KEY = 'toolcrib_acs_v1';
+const WAREHOUSEMEN_KEY = 'toolcrib_warehousemen_v1';
+
+function loadMasterList(key, fallback){
+  try{
+    const raw = localStorage.getItem(key);
+    if(raw){ const parsed = JSON.parse(raw); if(Array.isArray(parsed)) return parsed; }
+  }catch(e){ /* ignora y usa el respaldo de fábrica */ }
+  return JSON.parse(JSON.stringify(fallback));
+}
+
+const SEED = {
+  conditions: DEFAULT_SEED.conditions,
+  warehousemen: loadMasterList(WAREHOUSEMEN_KEY, DEFAULT_SEED.warehousemen),
+  techs: loadMasterList(TECHS_KEY, DEFAULT_SEED.techs),
+  inventory: loadMasterList(INVENTORY_KEY, DEFAULT_SEED.inventory),
+  acs: loadMasterList(ACS_KEY, DEFAULT_SEED.acs)
+};
+// Muchas herramientas comparten S/N "N/A"; se asigna un ID interno único para
+// poder editar/eliminar cada renglón sin ambigüedad, sin alterar P/N ni S/N visibles.
+(function ensureInventoryIds(){
+  let nextInvId = 1;
+  SEED.inventory.forEach(i=>{ if(!i._id){ i._id = 'inv' + (nextInvId++); } });
+})();
+
+function saveTechs(){ localStorage.setItem(TECHS_KEY, JSON.stringify(SEED.techs)); }
+function saveInventory(){ localStorage.setItem(INVENTORY_KEY, JSON.stringify(SEED.inventory)); }
+function saveAcs(){ localStorage.setItem(ACS_KEY, JSON.stringify(SEED.acs)); }
+function saveWarehousemen(){ localStorage.setItem(WAREHOUSEMEN_KEY, JSON.stringify(SEED.warehousemen)); }
+
+/* ---- Alertas de calibración ---- */
+function daysUntil(dateStr){
+  if(!dateStr) return null;
+  const today = new Date(); today.setHours(0,0,0,0);
+  const target = new Date(dateStr+'T00:00:00');
+  if(isNaN(target.getTime())) return null;
+  return Math.round((target - today) / 86400000);
+}
+function calibStatus(item){
+  if(!item.calib) return null;
+  const d = daysUntil(item.calib);
+  if(d === null) return null;
+  if(d < 0) return 'alert';
+  if(d <= 30) return 'soon';
+  return 'ok';
+}
+function countCalibAlerts(){
+  return SEED.inventory.filter(i => { const s = calibStatus(i); return s === 'alert' || s === 'soon'; }).length;
+}
+
+/* ---- Alertas de vencimiento de préstamos ---- */
+function dueStatus(r){
+  if(r.status !== 'Prestado' || !r.dueDate) return null;
+  const d = daysUntil(r.dueDate);
+  if(d === null) return null;
+  if(d < 0) return 'alert';
+  if(d <= 2) return 'soon';
+  return 'ok';
+}
+function dueLabel(r){
+  const d = daysUntil(r.dueDate);
+  if(d < 0) return `Vencido hace ${Math.abs(d)}d`;
+  if(d === 0) return 'Vence hoy';
+  return `Vence en ${d}d`;
+}
+function countDueAlerts(){
+  return records.filter(r => { const s = dueStatus(r); return s === 'alert' || s === 'soon'; }).length;
+}
+
+/* ======================= STATE ======================= */
+const STORAGE_KEY = 'toolcrib_records_v1';
+const RECORDS_BACKUP_KEY = 'toolcrib_records_backup_v1';
+let records = [];
+try{
+  records = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+}catch(e){
+  // Si el respaldo principal está dañado, se intenta recuperar del respaldo automático.
+  try{
+    const bkp = JSON.parse(localStorage.getItem(RECORDS_BACKUP_KEY));
+    records = (bkp && Array.isArray(bkp.records)) ? bkp.records : [];
+    if(records.length) setTimeout(()=>toast('⚠ Datos recuperados del último respaldo automático'), 400);
+  }catch(e2){ records = []; }
+}
+let editingId = null;
+
+function persist(){
+  try{
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+    // Copia de respaldo automática de los préstamos, por seguridad ante borrados accidentales.
+    localStorage.setItem(RECORDS_BACKUP_KEY, JSON.stringify({ timestamp: nowISO(), records }));
+  }
+  catch(e){ toast('⚠ No se pudo guardar (memoria llena o navegador privado)'); }
+}
+function restoreBackup(){
+  try{
+    const bkp = JSON.parse(localStorage.getItem(RECORDS_BACKUP_KEY));
+    if(!bkp || !Array.isArray(bkp.records) || !bkp.records.length){ toast('No hay respaldo disponible'); return; }
+    if(!confirm('¿Restaurar el último respaldo de préstamos? Esto reemplazará los datos actuales.')) return;
+    records = bkp.records;
+    persist();
+    toast('✓ Respaldo restaurado (' + new Date(bkp.timestamp).toLocaleString('es-CO') + ')');
+    renderAll();
+  }catch(e){ toast('⚠ No se pudo leer el respaldo'); }
+}
+
+function nextId(){
+  return records.length ? Math.max(...records.map(r=>r.id))+1 : 1;
+}
+
+function todayStr(){
+  const d = new Date();
+  return d.toLocaleDateString('es-CO',{day:'2-digit',month:'2-digit',year:'numeric'});
+}
+function nowISO(){ return new Date().toISOString(); }
+
+/* ======================= INIT FORM DATA ======================= */
+function fillDatalist(id, items){
+  document.getElementById(id).innerHTML = items.map(v=>`<option value="${escapeHtml(v)}">`).join('');
+}
+function escapeHtml(s){ return String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+function initFormSources(){
+  fillDatalist('acsList', SEED.acs);
+  document.getElementById('f_date').value = todayStr();
+
+  const delSel = document.getElementById('f_delivered');
+  delSel.innerHTML = SEED.warehousemen.map(w=>`<option>${escapeHtml(w.trim())}</option>`).join('');
+
+  fillDatalist('techList', SEED.techs.map(t=>`${t.code} · ${t.name}`));
+
+  fillDatalist('invList', SEED.inventory.filter(i=>i.sn && i.sn!=='Estándar').map(i=>`${i.sn} — ${i.name||'(sin descripción)'}`));
+}
+initFormSources();
+
+/* ======================= SUBTABS (Datos) ======================= */
+document.querySelectorAll('.subtab-btn').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('.subtab-btn').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.datos-panel').forEach(p=>p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('panel-'+btn.dataset.sub).classList.add('active');
+  });
+});
+
+/* ======================= TÉCNICOS (admin CRUD) ======================= */
+function renderTechsAdmin(){
+  const q = (document.getElementById('techSearch').value||'').toLowerCase();
+  let list = SEED.techs;
+  if(q){ list = list.filter(t => `${t.code} ${t.name}`.toLowerCase().includes(q)); }
+  document.getElementById('techAdminCount').textContent = `(${list.length}/${SEED.techs.length})`;
+  const el = document.getElementById('techAdminList');
+  if(!list.length){ el.innerHTML = emptyState('Sin técnicos', 'Agrega el primero con el botón de arriba.'); return; }
+  el.innerHTML = list.map(t => `
+    <div class="admin-row">
+      <div class="info"><b>${escapeHtml(t.code)}</b><span>${escapeHtml(t.name||'')}</span></div>
+      <div class="admin-actions"><button class="icon-btn" onclick="openTechModal('${escapeHtml(t.code).replace(/'/g,"\\'")}')">Editar</button></div>
+    </div>
+  `).join('');
+}
+document.getElementById('techSearch').addEventListener('input', renderTechsAdmin);
+
+function openTechModal(code){
+  const isEdit = !!code;
+  const t = isEdit ? SEED.techs.find(x=>x.code===code) : null;
+  document.getElementById('techModalTitle').textContent = isEdit ? 'Editar técnico' : 'Nuevo técnico';
+  document.getElementById('t_originalCode').value = isEdit ? code : '';
+  document.getElementById('t_code').value = t ? t.code : '';
+  document.getElementById('t_name').value = t ? t.name : '';
+  document.getElementById('t_deleteBtn').style.display = isEdit ? '' : 'none';
+  document.getElementById('techModalBg').classList.add('show');
+}
+function saveTech(){
+  const original = document.getElementById('t_originalCode').value;
+  const code = document.getElementById('t_code').value.trim().toUpperCase();
+  const name = document.getElementById('t_name').value.trim();
+  if(!code || !name){ toast('⚠ Código y nombre son obligatorios'); return; }
+  const dupe = SEED.techs.find(t => t.code.toUpperCase() === code && t.code !== original);
+  if(dupe){ toast('⚠ Ya existe un técnico con ese código'); return; }
+  if(original){
+    const t = SEED.techs.find(x=>x.code===original);
+    if(t){ t.code = code; t.name = name; }
+    // Mantiene consistentes los préstamos históricos que referencian este código.
+    records.forEach(r=>{ if(r.techCode === original){ r.techCode = code; r.techName = name; } });
+    persist();
+  } else {
+    SEED.techs.push({code, name});
+  }
+  saveTechs();
+  initFormSources();
+  document.getElementById('techModalBg').classList.remove('show');
+  toast('✓ Técnico guardado');
+  renderTechsAdmin();
+  renderAll();
+}
+function deleteTech(){
+  const original = document.getElementById('t_originalCode').value;
+  if(!original) return;
+  if(!confirm('¿Eliminar este técnico de la lista maestra? Los préstamos históricos que ya lo registran no se verán afectados.')) return;
+  SEED.techs = SEED.techs.filter(t=>t.code!==original);
+  saveTechs();
+  initFormSources();
+  document.getElementById('techModalBg').classList.remove('show');
+  toast('🗑 Técnico eliminado');
+  renderTechsAdmin();
+}
+document.getElementById('techModalBg').addEventListener('click', e=>{ if(e.target.id==='techModalBg') e.target.classList.remove('show'); });
+
+/* ======================= HERRAMIENTAS (admin CRUD) ======================= */
+function renderToolsAdmin(){
+  const q = (document.getElementById('toolSearch').value||'').toLowerCase();
+  let list = SEED.inventory;
+  if(q){ list = list.filter(i => `${i.pn} ${i.sn} ${i.name}`.toLowerCase().includes(q)); }
+  document.getElementById('toolAdminCount').textContent = `(${list.length}/${SEED.inventory.length})`;
+  const showLimit = 150;
+  const el = document.getElementById('toolAdminList');
+  if(!list.length){ el.innerHTML = emptyState('Sin herramientas', 'Agrega la primera con el botón de arriba.'); return; }
+  el.innerHTML = list.slice(0, showLimit).map(i=>{
+    const status = calibStatus(i);
+    const pill = status==='alert' ? '<span class="status-pill alert">Vencida</span>' : status==='soon' ? '<span class="status-pill soon">Por vencer</span>' : '';
+    return `
+    <div class="admin-row">
+      <div class="info"><b>${escapeHtml(i.name || '(sin descripción)')}</b><span>P/N ${escapeHtml(i.pn||'—')} · S/N ${escapeHtml(i.sn||'—')} ${i.calib ? '· Calib. '+escapeHtml(i.calib) : ''}</span></div>
+      <div class="admin-actions">${pill}<button class="icon-btn" onclick="openToolModal('${i._id}')">Editar</button></div>
+    </div>
+  `;}).join('') + (list.length>showLimit ? `<p style="text-align:center;color:var(--muted2);font-size:12px;padding:10px 0;">Mostrando ${showLimit} de ${list.length} — refina la búsqueda</p>` : '');
+}
+document.getElementById('toolSearch').addEventListener('input', renderToolsAdmin);
+
+function openToolModal(invId){
+  const isEdit = !!invId;
+  const i = isEdit ? SEED.inventory.find(x=>x._id===invId) : null;
+  document.getElementById('toolModalTitle').textContent = isEdit ? 'Editar herramienta' : 'Nueva herramienta';
+  document.getElementById('o_originalSn').value = isEdit ? invId : '';
+  document.getElementById('o_pn').value = i ? (i.pn||'') : '';
+  document.getElementById('o_sn').value = i ? (i.sn||'') : '';
+  document.getElementById('o_name').value = i ? (i.name||'') : '';
+  document.getElementById('o_calib').value = i ? (i.calib||'') : '';
+  document.getElementById('o_deleteBtn').style.display = isEdit ? '' : 'none';
+  document.getElementById('toolModalBg').classList.add('show');
+}
+function saveTool(){
+  const original = document.getElementById('o_originalSn').value;
+  const pn = document.getElementById('o_pn').value.trim() || 'N/A';
+  const sn = document.getElementById('o_sn').value.trim() || 'N/A';
+  const name = document.getElementById('o_name').value.trim();
+  const calib = document.getElementById('o_calib').value;
+  if(!name){ toast('⚠ La descripción es obligatoria'); return; }
+  const dupe = SEED.inventory.find(i => i.sn === sn && sn !== 'N/A' && i._id !== original);
+  if(dupe){ toast('⚠ Ya existe una herramienta con ese S/N'); return; }
+  if(original){
+    const i = SEED.inventory.find(x=>x._id===original);
+    if(i){ i.pn = pn; i.sn = sn; i.name = name; i.calib = calib || null; }
+  } else {
+    SEED.inventory.push({_id: 'inv' + Date.now() + Math.floor(Math.random()*1000), pn, sn, name, calib: calib || null});
+  }
+  saveInventory();
+  initFormSources();
+  document.getElementById('toolModalBg').classList.remove('show');
+  toast('✓ Herramienta guardada');
+  renderToolsAdmin();
+  renderDashboard();
+}
+function deleteTool(){
+  const original = document.getElementById('o_originalSn').value;
+  if(!original) return;
+  if(!confirm('¿Eliminar esta herramienta de la lista maestra? Los préstamos históricos que ya la registran no se verán afectados.')) return;
+  SEED.inventory = SEED.inventory.filter(i=>i._id!==original);
+  saveInventory();
+  initFormSources();
+  document.getElementById('toolModalBg').classList.remove('show');
+  toast('🗑 Herramienta eliminada');
+  renderToolsAdmin();
+  renderDashboard();
+}
+document.getElementById('toolModalBg').addEventListener('click', e=>{ if(e.target.id==='toolModalBg') e.target.classList.remove('show'); });
+
+/* ======================= HK / A-C (admin CRUD) ======================= */
+function renderAcsAdmin(){
+  const q = (document.getElementById('acSearch').value||'').toLowerCase();
+  let list = SEED.acs;
+  if(q){ list = list.filter(v => v.toLowerCase().includes(q)); }
+  document.getElementById('acAdminCount').textContent = `(${list.length}/${SEED.acs.length})`;
+  const el = document.getElementById('acAdminList');
+  if(!list.length){ el.innerHTML = emptyState('Sin HK / componentes', 'Agrega el primero con el botón de arriba.'); return; }
+  el.innerHTML = list.map(v => `
+    <div class="admin-row">
+      <div class="info"><b>${escapeHtml(v)}</b></div>
+      <div class="admin-actions"><button class="icon-btn" onclick='openAcModal(${JSON.stringify(v).replace(/'/g,"&#39;")})'>Editar</button></div>
+    </div>
+  `).join('');
+}
+document.getElementById('acSearch').addEventListener('input', renderAcsAdmin);
+
+function openAcModal(value){
+  const isEdit = value !== undefined && value !== null && value !== '';
+  document.getElementById('acModalTitle').textContent = isEdit ? 'Editar HK / A-C' : 'Nuevo HK / A-C';
+  document.getElementById('a_originalValue').value = isEdit ? value : '';
+  document.getElementById('a_value').value = isEdit ? value : '';
+  document.getElementById('a_deleteBtn').style.display = isEdit ? '' : 'none';
+  document.getElementById('acModalBg').classList.add('show');
+}
+function saveAc(){
+  const original = document.getElementById('a_originalValue').value;
+  const value = document.getElementById('a_value').value.trim().toUpperCase();
+  if(!value){ toast('⚠ El valor es obligatorio'); return; }
+  const dupe = SEED.acs.find(v => v.toUpperCase() === value && v !== original);
+  if(dupe){ toast('⚠ Ya existe ese HK / componente'); return; }
+  if(original){
+    const idx = SEED.acs.indexOf(original);
+    if(idx > -1) SEED.acs[idx] = value;
+  } else {
+    SEED.acs.push(value);
+  }
+  saveAcs();
+  initFormSources();
+  document.getElementById('acModalBg').classList.remove('show');
+  toast('✓ HK / componente guardado');
+  renderAcsAdmin();
+}
+function deleteAc(){
+  const original = document.getElementById('a_originalValue').value;
+  if(!original) return;
+  if(!confirm('¿Eliminar este HK / componente de la lista maestra?')) return;
+  SEED.acs = SEED.acs.filter(v=>v!==original);
+  saveAcs();
+  initFormSources();
+  document.getElementById('acModalBg').classList.remove('show');
+  toast('🗑 HK / componente eliminado');
+  renderAcsAdmin();
+}
+document.getElementById('acModalBg').addEventListener('click', e=>{ if(e.target.id==='acModalBg') e.target.classList.remove('show'); });
+
+/* ======================= ENTREGADO POR (admin CRUD) ======================= */
+function renderWhAdmin(){
+  const q = (document.getElementById('whSearch').value||'').toLowerCase();
+  let list = SEED.warehousemen;
+  if(q){ list = list.filter(w => w.toLowerCase().includes(q)); }
+  document.getElementById('whAdminCount').textContent = `(${list.length}/${SEED.warehousemen.length})`;
+  const el = document.getElementById('whAdminList');
+  if(!list.length){ el.innerHTML = emptyState('Sin personas', 'Agrega la primera con el botón de arriba.'); return; }
+  el.innerHTML = list.map(w => `
+    <div class="admin-row">
+      <div class="info"><b>${escapeHtml(w.trim())}</b></div>
+      <div class="admin-actions"><button class="icon-btn" onclick="openWhModal('${escapeHtml(w).replace(/'/g,"\\'")}')">Editar</button></div>
+    </div>
+  `).join('');
+}
+document.getElementById('whSearch').addEventListener('input', renderWhAdmin);
+
+function openWhModal(value){
+  const isEdit = !!value;
+  document.getElementById('whModalTitle').textContent = isEdit ? 'Editar persona' : 'Nueva persona';
+  document.getElementById('w_originalValue').value = isEdit ? value : '';
+  document.getElementById('w_value').value = isEdit ? value.trim() : '';
+  document.getElementById('w_deleteBtn').style.display = isEdit ? '' : 'none';
+  document.getElementById('whModalBg').classList.add('show');
+}
+function saveWh(){
+  const original = document.getElementById('w_originalValue').value;
+  const value = document.getElementById('w_value').value.trim();
+  if(!value){ toast('⚠ El nombre es obligatorio'); return; }
+  const dupe = SEED.warehousemen.find(w => w.trim().toUpperCase() === value.toUpperCase() && w !== original);
+  if(dupe){ toast('⚠ Ya existe una persona con ese nombre'); return; }
+  if(original){
+    const idx = SEED.warehousemen.indexOf(original);
+    if(idx > -1) SEED.warehousemen[idx] = value;
+  } else {
+    SEED.warehousemen.push(value);
+  }
+  saveWarehousemen();
+  initFormSources();
+  document.getElementById('whModalBg').classList.remove('show');
+  toast('✓ Persona guardada');
+  renderWhAdmin();
+}
+function deleteWh(){
+  const original = document.getElementById('w_originalValue').value;
+  if(!original) return;
+  if(!confirm('¿Eliminar esta persona de la lista de "Entregado por"? Los préstamos históricos que ya la registran no se verán afectados.')) return;
+  SEED.warehousemen = SEED.warehousemen.filter(w=>w!==original);
+  saveWarehousemen();
+  initFormSources();
+  document.getElementById('whModalBg').classList.remove('show');
+  toast('🗑 Persona eliminada');
+  renderWhAdmin();
+}
+document.getElementById('whModalBg').addEventListener('click', e=>{ if(e.target.id==='whModalBg') e.target.classList.remove('show'); });
+
+function renderDatos(){
+  renderTechsAdmin();
+  renderToolsAdmin();
+  renderAcsAdmin();
+  renderWhAdmin();
+  const alerts = countCalibAlerts();
+  const badge = document.getElementById('datosBadge');
+  if(alerts){ badge.style.display='flex'; badge.textContent = alerts>99?'99+':alerts; }
+  else{ badge.style.display='none'; }
+}
+
+/* ======================= TAB NAVIGATION ======================= */
+document.querySelectorAll('.tab-btn').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('view-'+btn.dataset.view).classList.add('active');
+    renderAll();
+  });
+});
+
+/* ======================= FORM LOGIC: auto-fill from search ======================= */
+document.getElementById('f_search').addEventListener('input', e=>{
+  const val = e.target.value;
+  const sn = val.split(' — ')[0].trim();
+  const item = SEED.inventory.find(i=>i.sn === sn);
+  if(item){
+    document.getElementById('f_sn').value = item.sn;
+    document.getElementById('f_pn').value = item.pn;
+    document.getElementById('f_desc').value = item.name;
+  }
+});
+
+document.getElementById('f_tech').addEventListener('change', e=>{
+  const code = e.target.value.split(' · ')[0].trim();
+  const t = SEED.techs.find(t=>t.code.toLowerCase()===code.toLowerCase());
+  if(t) e.target.value = `${t.code} · ${t.name}`;
+});
+
+/* ======================= SUBMIT NEW LOAN ======================= */
+document.getElementById('loanForm').addEventListener('submit', e=>{
+  e.preventDefault();
+  const techRaw = document.getElementById('f_tech').value.trim();
+  const techCode = techRaw.split(' · ')[0].trim();
+  const techMatch = SEED.techs.find(t=>t.code.toLowerCase()===techCode.toLowerCase());
+
+  const rec = {
+    id: nextId(),
+    workRef: document.getElementById('f_workref').value.trim() || 'N/A',
+    ac: document.getElementById('f_ac').value.trim(),
+    qty: parseInt(document.getElementById('f_qty').value)||1,
+    pn: document.getElementById('f_pn').value.trim(),
+    sn: document.getElementById('f_sn').value.trim(),
+    description: document.getElementById('f_desc').value.trim(),
+    deliveredBy: document.getElementById('f_delivered').value,
+    techCode: techMatch ? techMatch.code : techCode,
+    techName: techMatch ? techMatch.name : '',
+    requestedBy: document.getElementById('f_requested').value.trim(),
+    date: todayStr(),
+    dateISO: nowISO(),
+    condition: document.getElementById('f_condition').value,
+    dueDate: document.getElementById('f_duedate').value || null,
+    remarks: document.getElementById('f_remarks').value.trim(),
+    status: 'Prestado',
+    returnDate: null
+  };
+
+  if(!rec.ac){ toast('⚠ Indica el A/C o componente'); return; }
+  if(!rec.description && !rec.sn){ toast('⚠ Indica al menos la herramienta (S/N o descripción)'); return; }
+
+  records.unshift(rec);
+  persist();
+  e.target.reset();
+  document.getElementById('f_qty').value = 1;
+  document.getElementById('f_condition').value = 'Good';
+  document.getElementById('f_date').value = todayStr();
+  document.getElementById('f_duedate').value = '';
+  toast('✓ Préstamo registrado — #' + rec.id);
+  renderAll();
+  document.querySelector('.tab-btn[data-view="activos"]').click();
+});
+
+/* ======================= RENDER: ACTIVOS ======================= */
+function renderActivos(){
+  const rank = s => s==='alert' ? 0 : s==='soon' ? 1 : 2;
+  const list = records.filter(r=>r.status==='Prestado').slice().sort((a,b)=> rank(dueStatus(a)) - rank(dueStatus(b)));
+  document.getElementById('activosCount').textContent = list.length ? `(${list.length})` : '';
+  const badge = document.getElementById('navBadge');
+  if(list.length){ badge.style.display='flex'; badge.textContent = list.length>99?'99+':list.length; }
+  else{ badge.style.display='none'; }
+
+  const el = document.getElementById('activosList');
+  if(!list.length){
+    el.innerHTML = emptyState('Sin préstamos activos', 'Los préstamos que registres aparecerán aquí hasta que se marquen como devueltos.');
+    return;
+  }
+  el.innerHTML = list.map(r=>tagCard(r)).join('');
+}
+
+function tagCard(r){
+  const dstatus = dueStatus(r);
+  return `
+  <div class="tag ${r.condition==='Bad'?'bad':''} ${r.status==='Devuelto'?'returned':''} ${dstatus==='alert'?'due-alert':dstatus==='soon'?'due-soon':''}">
+    <div class="tag-head">
+      <span class="tag-id"><b>#${r.id}</b> · ${escapeHtml(r.date)}</span>
+      <span style="display:flex; gap:6px; align-items:center;">
+        ${dstatus==='alert' ? `<span class="status-pill alert">${dueLabel(r)}</span>` : dstatus==='soon' ? `<span class="status-pill soon">${dueLabel(r)}</span>` : ''}
+        <span class="status-pill ${r.status==='Prestado'?'out':'in'}">${r.status}</span>
+      </span>
+    </div>
+    <div class="tag-body">
+      <div class="tag-tool">${escapeHtml(r.description || '(sin descripción)')}</div>
+      <div class="tag-meta">
+        <div><b>A/C</b><span class="mono">${escapeHtml(r.ac||'—')}</span></div>
+        <div><b>Cant.</b><span class="mono">${r.qty}</span></div>
+        <div><b>P/N</b><span class="mono">${escapeHtml(r.pn||'—')}</span></div>
+        <div><b>S/N</b><span class="mono">${escapeHtml(r.sn||'—')}</span></div>
+        <div><b>Técnico</b>${escapeHtml(r.techCode||'—')} ${r.techName?('· '+escapeHtml(r.techName)):''}</div>
+        <div><b>Entregó</b>${escapeHtml(r.deliveredBy||'—')}</div>
+        ${r.dueDate ? `<div><b>Vence</b><span class="mono">${escapeHtml(r.dueDate)}</span></div>` : ''}
+      </div>
+      ${r.remarks ? `<div class="tag-remarks">"${escapeHtml(r.remarks)}"</div>` : ''}
+      <div class="tag-actions">
+        ${r.status==='Prestado' ? `<button class="btn btn-green btn-sm" onclick="markReturned(${r.id})">Marcar devuelto</button>` : ''}
+        <button class="btn btn-ghost btn-sm" onclick="openEdit(${r.id})">Editar</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function emptyState(title, sub){
+  return `<div class="empty">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+    <p><b>${title}</b></p><p>${sub}</p>
+  </div>`;
+}
+
+function markReturned(id){
+  const r = records.find(r=>r.id===id);
+  if(!r) return;
+  r.status = 'Devuelto';
+  r.returnDate = todayStr();
+  persist();
+  toast('✓ Herramienta marcada como devuelta');
+  renderAll();
+}
+
+/* ======================= RENDER: HISTORIAL ======================= */
+function renderHistorial(){
+  const q = (document.getElementById('histSearch').value||'').toLowerCase();
+  let list = records;
+  if(q){
+    list = records.filter(r => Object.values(r).join(' ').toLowerCase().includes(q));
+  }
+  document.getElementById('historialCount').textContent = `(${list.length}/${records.length})`;
+  const el = document.getElementById('historialList');
+  if(!list.length){
+    el.innerHTML = emptyState('Sin registros', 'Aún no hay préstamos registrados o no hay coincidencias.');
+    return;
+  }
+  el.innerHTML = list.map(r=>{
+    const dstatus = dueStatus(r);
+    return `
+    <div class="hrow">
+      <div class="hrow-top">
+        <span class="mono">#${r.id} · ${escapeHtml(r.date)}</span>
+        <span style="display:flex; gap:6px; align-items:center;">
+          ${dstatus==='alert' ? `<span class="status-pill alert">${dueLabel(r)}</span>` : dstatus==='soon' ? `<span class="status-pill soon">${dueLabel(r)}</span>` : ''}
+          <span class="status-pill ${r.status==='Prestado'?'out':'in'}">${r.status}</span>
+        </span>
+      </div>
+      <div><b>${escapeHtml(r.description||'(sin descripción)')}</b></div>
+      <div class="hrow-sub">A/C ${escapeHtml(r.ac||'—')} · P/N ${escapeHtml(r.pn||'—')} · S/N ${escapeHtml(r.sn||'—')} · Téc. ${escapeHtml(r.techCode||'—')} · Cond. ${r.condition}</div>
+      <div class="hrow-actions">
+        <button class="icon-btn" onclick="openEdit(${r.id})">Editar</button>
+        ${r.status==='Prestado' ? `<button class="icon-btn" onclick="markReturned(${r.id})">Devolver</button>` : ''}
+      </div>
+    </div>
+  `;}).join('');
+}
+document.getElementById('histSearch').addEventListener('input', renderHistorial);
+
+/* ======================= EDIT MODAL ======================= */
+function openEdit(id){
+  editingId = id;
+  const r = records.find(r=>r.id===id);
+  document.getElementById('m_status').value = r.status;
+  document.getElementById('m_condition').value = r.condition;
+  document.getElementById('m_duedate').value = r.dueDate || '';
+  document.getElementById('m_remarks').value = r.remarks || '';
+  document.getElementById('editModalBg').classList.add('show');
+}
+function saveModal(){
+  const r = records.find(r=>r.id===editingId);
+  if(!r) return;
+  const wasOut = r.status==='Prestado';
+  r.status = document.getElementById('m_status').value;
+  r.condition = document.getElementById('m_condition').value;
+  r.dueDate = document.getElementById('m_duedate').value || null;
+  r.remarks = document.getElementById('m_remarks').value.trim();
+  if(wasOut && r.status==='Devuelto' && !r.returnDate) r.returnDate = todayStr();
+  if(r.status==='Prestado') r.returnDate = null;
+  persist();
+  document.getElementById('editModalBg').classList.remove('show');
+  toast('✓ Registro actualizado');
+  renderAll();
+}
+function deleteRecord(){
+  if(!confirm('¿Eliminar este registro permanentemente?')) return;
+  records = records.filter(r=>r.id!==editingId);
+  persist();
+  document.getElementById('editModalBg').classList.remove('show');
+  toast('🗑 Registro eliminado');
+  renderAll();
+}
+document.getElementById('editModalBg').addEventListener('click', e=>{
+  if(e.target.id==='editModalBg') e.target.classList.remove('show');
+});
+
+/* ======================= INVENTARIO ======================= */
+function renderInventario(){
+  const q = (document.getElementById('invSearch').value||'').toLowerCase();
+  let list = SEED.inventory;
+  if(q){
+    list = list.filter(i => `${i.pn} ${i.sn} ${i.name}`.toLowerCase().includes(q));
+  }
+  document.getElementById('invCount').textContent = `(${list.length}/${SEED.inventory.length})`;
+  const showLimit = 150;
+  const el = document.getElementById('invListView');
+  if(!list.length){
+    el.innerHTML = emptyState('Sin resultados', 'Intenta con otro P/N, S/N o palabra clave.');
+    return;
+  }
+  el.innerHTML = list.slice(0, showLimit).map(i=>`
+    <div class="inv-item">
+      <div>
+        <div class="inv-name">${escapeHtml(i.name || '(sin descripción)')}</div>
+        <div class="inv-codes">P/N <span class="mono">${escapeHtml(i.pn||'—')}</span> · S/N <span class="mono">${escapeHtml(i.sn||'—')}</span></div>
+      </div>
+      <button class="use-btn" onclick='useInventoryItem(${JSON.stringify(i).replace(/'/g,"&#39;")})'>Usar</button>
+    </div>
+  `).join('') + (list.length>showLimit ? `<p style="text-align:center;color:var(--muted2);font-size:12px;padding:10px 0;">Mostrando ${showLimit} de ${list.length} — refina la búsqueda</p>` : '');
+}
+document.getElementById('invSearch').addEventListener('input', renderInventario);
+
+function useInventoryItem(item){
+  document.getElementById('f_pn').value = item.pn || '';
+  document.getElementById('f_sn').value = item.sn || '';
+  document.getElementById('f_desc').value = item.name || '';
+  document.getElementById('f_search').value = '';
+  document.querySelector('.tab-btn[data-view="nuevo"]').click();
+  toast('✓ Herramienta cargada en el formulario');
+}
+
+/* ======================= DASHBOARD ======================= */
+function renderDashboard(){
+  const total = records.length;
+  const activos = records.filter(r=>r.status==='Prestado').length;
+  const good = records.filter(r=>r.condition==='Good').length;
+  const bad = records.filter(r=>r.condition==='Bad').length;
+  const today = todayStr();
+  const todayCount = records.filter(r=>r.date===today).length;
+  const now = new Date();
+  const monthCount = records.filter(r=>{
+    const d = new Date(r.dateISO);
+    return d.getMonth()===now.getMonth() && d.getFullYear()===now.getFullYear();
+  }).length;
+
+  document.getElementById('st_total').textContent = total;
+  document.getElementById('st_activos').textContent = activos;
+  document.getElementById('st_good').textContent = good;
+  document.getElementById('st_bad').textContent = bad;
+  document.getElementById('st_today').textContent = todayCount;
+  document.getElementById('st_month').textContent = monthCount;
+  document.getElementById('st_calib').textContent = countCalibAlerts();
+
+  const toolCounts = {};
+  records.forEach(r=>{
+    const key = r.sn || r.description;
+    if(!key) return;
+    toolCounts[key] = toolCounts[key] || {name:r.description, sn:r.sn, count:0};
+    toolCounts[key].count++;
+  });
+  const topTools = Object.values(toolCounts).sort((a,b)=>b.count-a.count).slice(0,5);
+  document.getElementById('topTools').innerHTML = topTools.length ? topTools.map((t,i)=>`
+    <li><span class="top-rank">${i+1}</span><div><b>${escapeHtml(t.name||'(sin nombre)')}</b><span class="sub">S/N ${escapeHtml(t.sn||'—')}</span></div><span class="top-count">${t.count}×</span></li>
+  `).join('') : '<li style="color:var(--muted2);">Sin datos aún</li>';
+
+  const techCounts = {};
+  records.forEach(r=>{
+    if(!r.techCode) return;
+    techCounts[r.techCode] = techCounts[r.techCode] || {name:r.techName, code:r.techCode, count:0};
+    techCounts[r.techCode].count++;
+  });
+  const topTechs = Object.values(techCounts).sort((a,b)=>b.count-a.count).slice(0,5);
+  document.getElementById('topTechs').innerHTML = topTechs.length ? topTechs.map((t,i)=>`
+    <li><span class="top-rank">${i+1}</span><div><b>${escapeHtml(t.code)}</b><span class="sub">${escapeHtml(t.name||'')}</span></div><span class="top-count">${t.count}×</span></li>
+  `).join('') : '<li style="color:var(--muted2);">Sin datos aún</li>';
+}
+
+/* ======================= EXPORT / IMPORT ======================= */
+function exportCSV(){
+  if(!records.length){ toast('Sin registros para exportar'); return; }
+  const cols = ['id','workRef','ac','qty','pn','sn','description','deliveredBy','techCode','techName','requestedBy','date','condition','remarks','status','returnDate'];
+  const rows = [cols.join(',')].concat(records.map(r=>cols.map(c=>{
+    let v = r[c]==null ? '' : String(r[c]).replace(/"/g,'""');
+    return /[",\n]/.test(v) ? `"${v}"` : v;
+  }).join(',')));
+  downloadFile('prestamo_herramientas_'+Date.now()+'.csv', rows.join('\n'), 'text/csv');
+}
+function exportJSON(){
+  downloadFile('respaldo_toolcrib_'+Date.now()+'.json', JSON.stringify(records, null, 2), 'application/json');
+}
+function downloadFile(name, content, type){
+  const blob = new Blob([content], {type});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = name; document.body.appendChild(a); a.click();
+  document.body.removeChild(a); URL.revokeObjectURL(url);
+}
+document.getElementById('importFile').addEventListener('change', e=>{
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = ev=>{
+    try{
+      const imported = JSON.parse(ev.target.result);
+      if(!Array.isArray(imported)) throw new Error();
+      const existingIds = new Set(records.map(r=>r.id));
+      let added=0;
+      imported.forEach(r=>{
+        if(!existingIds.has(r.id)){ records.push(r); added++; }
+      });
+      records.sort((a,b)=>b.id-a.id);
+      persist();
+      toast(`✓ Importados ${added} registros nuevos`);
+      renderAll();
+    }catch(err){ toast('⚠ Archivo inválido'); }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+});
+
+/* ======================= SCANNER (barcode / QR) ======================= */
+let html5QrCode = null;
+let scannerTarget = null;
+let scannerBusy = false;
+
+function openScanner(targetId){
+  if(typeof Html5Qrcode === 'undefined'){
+    toast('⚠ No se pudo cargar el escáner (sin conexión a internet)');
+    return;
+  }
+  scannerTarget = targetId;
+  scannerBusy = false;
+  document.getElementById('scanHint').textContent = 'Apunta la cámara al código de barras o QR de la herramienta';
+  document.getElementById('scannerModalBg').classList.add('show');
+
+  html5QrCode = new Html5Qrcode('qr-reader');
+  const config = {
+    fps: 10,
+    qrbox: (vw, vh)=>{
+      const size = Math.floor(Math.min(vw, vh) * 0.75);
+      return { width: size, height: Math.floor(size*0.6) };
+    },
+    formatsToSupport: window.Html5QrcodeSupportedFormats ? [
+      Html5QrcodeSupportedFormats.QR_CODE,
+      Html5QrcodeSupportedFormats.CODE_128,
+      Html5QrcodeSupportedFormats.CODE_39,
+      Html5QrcodeSupportedFormats.CODE_93,
+      Html5QrcodeSupportedFormats.EAN_13,
+      Html5QrcodeSupportedFormats.EAN_8,
+      Html5QrcodeSupportedFormats.UPC_A,
+      Html5QrcodeSupportedFormats.UPC_E,
+      Html5QrcodeSupportedFormats.ITF,
+      Html5QrcodeSupportedFormats.CODABAR
+    ] : undefined
+  };
+
+  html5QrCode.start(
+    { facingMode: 'environment' },
+    config,
+    onScanSuccess,
+    ()=>{ /* ignore per-frame decode misses */ }
+  ).catch(()=>{
+    // fallback: try any available camera
+    html5QrCode.start(
+      { facingMode: 'user' },
+      config,
+      onScanSuccess,
+      ()=>{}
+    ).catch(()=>{
+      toast('⚠ No se pudo acceder a la cámara — revisa los permisos');
+      closeScanner();
+    });
+  });
+}
+
+function onScanSuccess(decodedText){
+  if(scannerBusy) return;
+  scannerBusy = true;
+  document.getElementById('scanHint').textContent = '✓ Código leído: ' + decodedText;
+  const target = scannerTarget;
+  setTimeout(()=>{
+    closeScanner();
+    const el = document.getElementById(target);
+    if(el){
+      el.value = decodedText.trim();
+      el.dispatchEvent(new Event('input', {bubbles:true}));
+      el.dispatchEvent(new Event('change', {bubbles:true}));
+      el.focus();
+    }
+    toast('✓ Código escaneado: ' + decodedText.trim());
+  }, 400);
+}
+
+function stopScanner(){
+  if(html5QrCode){
+    const instance = html5QrCode;
+    html5QrCode = null;
+    instance.stop().then(()=>{ instance.clear(); }).catch(()=>{});
+  }
+}
+
+function closeScanner(){
+  stopScanner();
+  document.getElementById('scannerModalBg').classList.remove('show');
+}
+document.getElementById('scannerModalBg').addEventListener('click', e=>{
+  if(e.target.id === 'scannerModalBg') closeScanner();
+});
+
+/* ======================= TOAST ======================= */
+let toastTimer;
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>t.classList.remove('show'), 2400);
+}
+
+/* ======================= RENDER ALL ======================= */
+function renderAll(){
+  renderActivos();
+  renderHistorial();
+  renderInventario();
+  renderDashboard();
+  renderDatos();
+}
+renderAll();
+</script>
+</body>
+</html>
